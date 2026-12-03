@@ -12,6 +12,7 @@ caic exposes a Model Context Protocol (MCP) endpoint at `/api/caic/v1/mcp`. Clie
 | `get_system_stats`           | `caic:server.admin` | Read whole-machine CPU, memory, network, and filesystem utilization  |
 | `tasks_list`                 | `caic:tasks.read`   | List tasks                                                           |
 | `task_get_detail`            | `caic:tasks.read`   | Read one task's detail, recent output, and optional file diffstats   |
+| `tasks_show_on_glasses`      | `caic:tasks.read`   | Show the first eight tasks on the client's connected glasses         |
 | `agent_last_message`         | `caic:tasks.read`   | Read an agent's most recent message                                  |
 | `task_create`                | `caic:tasks.create` | Create a coding task with zero or more repositories                  |
 | `task_send_message`          | `caic:tasks.write`  | Send a message to a task                                             |
@@ -34,6 +35,10 @@ The account tools also need your current [account role](./security#account-roles
 Repository and task list tools are paginated. The MCP `resources/list` response is paginated too. A response can contain fewer results than requested to stay within response-size limits. Continue with `nextCursor` until it is absent.
 
 `task_get_detail` accepts `include_diffstat` to add each repository's committed and uncommitted file counts, branch, upstream, and ahead or behind counts. Its output is bounded to 32 KiB with an explicit truncation notice.
+
+`tasks_show_on_glasses` needs a [Go Mode](https://docs.gomode.dev/) client that declares connected glasses. The list goes only to the glasses, never to the model, so the assistant neither reads it aloud nor spends tokens on it. See [Voice](./voice#tasks-on-glasses) for how it looks and how to page through it. Without glasses, the tool fails with "No glasses are connected."
+
+Tool results and resources use RFC 3339 times. The [HTTP API](./api#times-and-durations) uses Unix seconds instead.
 
 caic also publishes one static MCP Skill, `tasks`, at `skill://tasks/SKILL.md`. It documents the task workflow for clients that load skills.
 
@@ -98,6 +103,12 @@ allow_origins = ["local", "tailscale", "anthropic"]
 ```
 
 The endpoint is disabled on a non-loopback listener when OAuth login is not configured. See [Configuration](./configuration) for HTTPS and origin setup, and [Security](./security) for the trust boundaries.
+
+## Rate limits
+
+caic allows 120 MCP requests per minute with a burst of 120. It counts them per task for task-scoped agents, and otherwise per OAuth subject, signed-in account, or client address. A client over the limit receives HTTP 429 with a `Retry-After` header that gives the wait until its next request. Every limited response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`, so a client can pace itself before it reaches the limit.
+
+The OAuth endpoints, including client registration and device-code polling, have a separate limit of 60 requests per minute with a burst of 20. Polling at the advertised five-second interval uses 12 requests per minute.
 
 ## Revoking access
 

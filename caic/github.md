@@ -11,6 +11,8 @@ Config keys are documented in [Configuration](./configuration#github). This page
 - **Webhooks** (GitHub App): real-time events instead of polling
 - **Bot automation** (GitHub App): auto-creates tasks from issues, PRs, and `@caic` comments
 
+caic reads every page of a commit's check results before it decides whether CI passed. When GitHub Actions reports that a job could not acquire a runner and the other checks pass, the task's CI badge shows gray, because the run is incomplete rather than failed. Fix CI and automatic repair stay reserved for actual failures. When you rerun an incomplete run on the same commit, the badge refreshes, including when caic polls GitHub without an App.
+
 ## Choosing a mode
 
 | Mode       | Best for                  | Auth             | Webhooks | Bot |

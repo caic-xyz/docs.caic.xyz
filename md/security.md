@@ -149,4 +149,4 @@ When building images locally (`md build-image`), the `GITHUB_TOKEN` is passed as
 
 ## Tailscale
 
-Tailscale networking, including ephemeral vs. browser-authenticated nodes, ACL policy, and cleanup, is documented in [Tailscale](./tailscale).
+Tailscale networking, including the API access token, node tags, ACL policy, and cleanup of ephemeral nodes, is documented in [Tailscale](./tailscale).

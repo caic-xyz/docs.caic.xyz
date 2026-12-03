@@ -1,5 +1,5 @@
 ---
-# CLI reference: start, run, fork, pull, push, diff, build-image, prune, cache flags, VNC
+# CLI reference: start, run, fork, purge, pull, push, diff, build-image, prune, cache flags, VNC
 ---
 
 # Commands
@@ -55,8 +55,17 @@ Commands that expose flags also accept `-v` and `--verbose` after the command.
 | `md stop`                         | Stop the container (preserves filesystem for later revival)                    |
 | `md start` (on stopped container) | Revive a stopped container (re-queries SSH port, restores SSH config)          |
 | `md purge [container]`            | Stop and permanently remove the container                                      |
+| `md purge -force`                 | Purge even when an unmapped repository in the container has work at risk       |
 
 Re-running `md start` from a repo whose container is stopped or exited is the supported way to revive it. md prints `Reviving stopped container` and reuses the existing container with a fresh SSH port. It preserves the container's branches and integration points instead of resetting them from the host. If the container is already running, `md start` returns an error and tells you to `ssh` in instead.
+
+## Purge
+
+`md purge` deletes the container and its checkouts. md synchronizes only mapped repositories, so a repository that an agent cloned directly under `~/src` in the container is lost with it. Before it purges a running container, md lists those unmapped repositories. It refuses when one has uncommitted or untracked changes, commits on no remote-tracking ref, or stash entries, and names each one with the work at risk.
+
+To keep that work, push the clone to its remote from inside the container, or copy it to the host with `scp -r md-<repo>-<branch>:src/<clone> .`. Then run `md purge` again. Pass `-force` to purge and discard it.
+
+A stopped container, or a container whose scan fails, is purged without the check. Start a stopped container first when you want md to check it.
 
 ## List output
 
@@ -64,20 +73,23 @@ Re-running `md start` from a repo whose container is stopped or exited is the su
 
 `md list --json` emits one object per container. The `name`, `state`, `uptime`, and `ssh_port` fields are always present. The remaining fields appear only when they apply:
 
-| Field       | When present                                                                              |
-| ----------- | ----------------------------------------------------------------------------------------- |
-| `name`      | Always                                                                                    |
-| `state`     | Always                                                                                    |
-| `uptime`    | Always                                                                                    |
-| `ssh_port`  | Always                                                                                    |
-| `vncPort`   | Container started with `--display`                                                        |
-| `display`   | Container started with `--display`                                                        |
-| `tailscale` | Container started with `--tailscale`                                                      |
-| `fqdn`      | Tailscale is enabled (the container's tailnet name)                                       |
-| `sudo`      | Container started with `--sudo`                                                           |
-| `usb`       | Container started with `--usb`                                                            |
-| `repos`     | Container has one or more mapped repos                                                    |
-| `stats`     | `--stats` was passed and the runtime reported a valid sample (CPU, memory, network, disk) |
+| Field          | When present                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------- |
+| `name`         | Always                                                                                    |
+| `state`        | Always                                                                                    |
+| `uptime`       | Always                                                                                    |
+| `ssh_port`     | Always                                                                                    |
+| `vncPort`      | Container started with `--display`                                                        |
+| `display`      | Container started with `--display`                                                        |
+| `tailscale`    | Container started with `--tailscale`                                                      |
+| `fqdn`         | Tailscale is enabled (the container's tailnet name)                                       |
+| `tailscale_id` | The container is on the tailnet (the node's stable ID)                                    |
+| `sudo`         | Container started with `--sudo`                                                           |
+| `usb`          | Container started with `--usb`                                                            |
+| `repos`        | Container has one or more mapped repos                                                    |
+| `stats`        | `--stats` was passed and the runtime reported a valid sample (CPU, memory, network, disk) |
+
+The text output shows a Tailscale node as `tailscale:<fqdn> (<node ID>)`. The node ID is the device ID that the Tailscale admin console and API accept.
 
 If the runtime cannot report stats for some containers, `md list --stats` prints a warning and keeps the stats of the other containers. Network counters are reported for both Docker and Podman.
 
@@ -91,7 +103,8 @@ If the runtime cannot report stats for some containers, `md list --stats` prints
 | `--tag <tag>`                                    | Tag for the default base image (`ghcr.io/caic-xyz/md-user:<tag>`)                                                    |
 | `--platform <platform>`                          | Build and run for `linux/amd64` or `linux/arm64` (default: host architecture)                                        |
 | `--display`, `-d`                                | Enable X11/VNC virtual desktop (port 5901)                                                                           |
-| `--tailscale`                                    | Enable [Tailscale](./tailscale) networking                                                                           |
+| `--tailscale`                                    | Enable [Tailscale](./tailscale) networking; requires `TAILSCALE_API_KEY`                                             |
+| `--tailscale-tag <tag>`                          | Tailscale tag of the container's node (default: `tag:md`; repeatable)                                                |
 | `--usb`                                          | Pass through raw USB devices and attached USB serial adapters (Linux only)                                           |
 | `--github`                                       | Inject `GITHUB_TOKEN` into the container                                                                             |
 | `--no-ssh`                                       | Don't SSH into the container after starting                                                                          |
@@ -170,9 +183,19 @@ md then resets the mapped container branches to the host branches. Ignored untra
 
 Run `md diff`, `md pull`, or `md push` inside an initialized submodule, or select it with `-r/--repo <path-to-submodule>`. md finds the container through the submodule's superprojects, including nested submodules, and operates on the same checkout path inside the container. The submodule must be initialized in the container.
 
-These operations use the host submodule's current local branch and its upstream. Pass `-b/--branch <submodule-branch>` to select another local branch, including when the host submodule HEAD is detached. The current branch of the enclosing mapped repository selects the container. If more than one container matches, md reports them and asks you to check out the intended mapped branch in the superproject.
+The current branch of the enclosing mapped repository selects the container. If more than one container matches, md reports them and asks you to check out the intended mapped branch in the superproject.
 
-Each submodule branch has its own integration point, so a successful `md pull` or `md push` of a submodule advances it without changing the superproject's integration point. `md diff` includes a detached container HEAD. `md pull` attaches a detached container HEAD to the selected branch when that branch is an ancestor of HEAD; otherwise it refuses so you can preserve the detached work and cherry-pick or merge it. Commit the changed gitlink in the superproject separately. `--all` covers only the mapped repositories and does not recurse into their submodules. Containers created by an older md version must be recreated before they support submodule synchronization.
+A plain `md diff` in a submodule compares the container submodule's working tree, including untracked files, with the commit pinned by the immediate host superproject's `HEAD`. It works when the host submodule is detached or on a branch without an upstream. A staged gitlink change does not move this base until you commit it in the superproject. If the container lacks the pinned commit, md transfers it from the host.
+
+`md pull`, `md push`, and `md diff --full` use the host submodule's current local branch and its upstream. Pass `-b/--branch <submodule-branch>` to select another local branch, including when the host submodule HEAD is detached. `md diff` with an explicit `-b/--branch` compares that branch the way a repository diff does.
+
+Each submodule branch has its own integration point, so a successful `md pull` or `md push` of a submodule advances it without changing the superproject's integration point. `md diff` includes a detached container HEAD. `md pull` attaches a detached container HEAD to the selected branch when that branch is an ancestor of HEAD; otherwise it refuses so you can preserve the detached work and cherry-pick or merge it. Commit the changed gitlink in the superproject separately. `--all` covers only the mapped repositories and integrates no submodule branches. Containers created by an older md version must be recreated before they support submodule branch synchronization.
+
+When you pull a superproject, md also transfers the submodule commits that the pulled branches pin, including commits that exist only in the container. It first commits pending work in each submodule initialized in the container, from the innermost up, so each superproject commit records the new pin. When a mapped branch is checked out on the host, md then checks out those submodules, nested ones included, at the commits that the new superproject checkout pins, on a detached HEAD. It initializes a host submodule that was not initialized yet. A host submodule with local changes, or whose HEAD differs from the previous pin, stays in place and md says so. With another branch or a detached HEAD checked out on the host, `md pull` updates only refs. md moves no host submodule branch; push a pinned commit from the host submodule to publish it.
+
+Earlier md versions could leave a host submodule store that Git cannot check out, with errors such as `core.bare and core.worktree do not make sense`. `md diff`, `md pull`, `md push`, and `md purge` repair such a store before they run Git on the host.
+
+When a submodule has no remote on the host, md configures `origin` in the container from the URL that the superproject records.
 
 For the complete behavioral model, see [Git model: host branches, container branches, and what each command does](https://github.com/caic-xyz/md/blob/main/docs/GIT_MODEL.md).
 
@@ -202,6 +225,7 @@ Fork flags:
 | `--tags <regexp>`                              | Select tags for added repositories; source repositories inherit their existing selection                          |
 | `--display[=false]`                            | Enable or disable the desktop (default: inherit)                                                                  |
 | `--tailscale[=false]`                          | Enable or disable Tailscale (default: inherit)                                                                    |
+| `--tailscale-tag <tag>`                        | Tailscale tag of the fork's node (default: inherit; repeatable)                                                   |
 | `--usb[=false]`                                | Enable or disable USB passthrough (default: inherit)                                                              |
 | `--sudo[=false]`                               | Enable or disable sudo access (default: inherit)                                                                  |
 | `--github`                                     | Inject `GITHUB_TOKEN` into the fork                                                                               |

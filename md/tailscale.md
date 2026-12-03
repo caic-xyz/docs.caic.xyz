@@ -8,19 +8,19 @@ The `-tailscale` flag enables [Tailscale](https://tailscale.com) networking insi
 
 ## Setup
 
-### 1. Create an API access key
+### 1. Create an API access token
 
-Create a key at [login.tailscale.com/admin/settings/keys](https://login.tailscale.com/admin/settings/keys) (select "API access token"), then set it:
+Create an API access token at [console.tailscale.com/admin/settings/keys](https://console.tailscale.com/admin/settings/keys), then set it:
 
 ```bash
 export TAILSCALE_API_KEY=tskey-api-...
 ```
 
-Without this key, you'll need to authenticate via browser each time.
+`-tailscale` requires this token. Right before it creates the container, md uses the token to mint a single-use, pre-authorized key for an ephemeral node. If md cannot mint the key, for example because the token expired or the API rejected the tags, the command fails before it creates the container.
 
 ### 2. Configure ACL policy
 
-Edit your ACL at [login.tailscale.com/admin/acls](https://login.tailscale.com/admin/acls):
+Each node carries `tag:md` unless you pass `-tailscale-tag`. The owner of the API access token must own every tag. Edit your ACL at [console.tailscale.com/admin/acls](https://console.tailscale.com/admin/acls):
 
 ```json
 "tagOwners": {
@@ -42,7 +42,9 @@ Edit your ACL at [login.tailscale.com/admin/acls](https://login.tailscale.com/ad
 md start -tailscale
 ```
 
-The container's Tailscale hostname may have a `-2` suffix; check the FQDN printed on SSH login or use `md list`.
+To use other tags, repeat `-tailscale-tag`, for example `md start -tailscale -tailscale-tag tag:agents -tailscale-tag tag:dev`. md records the tags on the container. A fork inherits them unless you pass `-tailscale-tag` to `md fork`, and a revive reuses them.
+
+Tailscale derives the node name from the container's hostname and may add a `-2` suffix. Check the FQDN printed on SSH login or use `md list`, which also shows the node ID.
 
 ### SSH from any tailnet machine
 
@@ -76,5 +78,10 @@ Then open `https://<host>.<tailnet>.ts.net` from any tailnet device.
 
 ## Cleanup
 
-- **Ephemeral nodes** (authorized via `TAILSCALE_API_KEY`): automatically removed from the tailnet when the container stops.
-- **Browser-authenticated nodes**: must be deleted manually at [login.tailscale.com/admin/machines](https://login.tailscale.com/admin/machines). Without `TAILSCALE_API_KEY`, md cannot remove them.
+Every node is ephemeral. Tailscale removes a node from the tailnet 30 to 60 minutes after it goes offline, for example after `md stop` or `md purge`.
+
+When you revive a stopped container, the node resumes its saved login if it is still on the tailnet. If Tailscale already removed it, `md start` mints a new key with `TAILSCALE_API_KEY` and the container's recorded tags, and the node joins again with a new node ID. Without the token, only a revive that needs a new login fails.
+
+Containers created by an earlier md version keep their startup script. Recreate them, rather than revive or fork them, to get the current login behavior.
+
+A container that an older md created with browser authentication starts without Tailscale and logs a warning.

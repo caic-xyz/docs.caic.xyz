@@ -106,7 +106,7 @@ Stopped tasks retain a disk-usage summary so you can identify large workspaces b
 
 The web app and Android app use a JSON HTTP API plus Server-Sent Events for live updates. VNC display sessions use WebSocket. The MCP endpoint lets approved external clients manage tasks through OAuth.
 
-See the [API reference](https://github.com/caic-xyz/caic/blob/main/sdk/caic/API.md) for endpoint details and [MCP Server](./mcp) for client setup.
+See [HTTP API](./api) for times, errors, request IDs, and stream heartbeats, and [MCP Server](./mcp) for client setup.
 
 ## Forge integration
 

@@ -31,6 +31,7 @@ caic runs on Linux, macOS, and Windows through WSL2. The server is a single Go b
 | [Task workflow](./tasks)            | Create, steer, review, and push a task                         |
 | [Recovery and handoffs](./recovery) | Continue retained work or change harnesses                     |
 | [Configuration](./configuration)    | Set repositories, runtimes, storage, authentication, and voice |
+| [HTTP API](./api)                   | Script caic or build a client                                  |
 | [Security](./security)              | Understand shared state, credentials, and network exposure     |
 | [Architecture](./architecture)      | Understand task lifecycle and restart recovery                 |
 

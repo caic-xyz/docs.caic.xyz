@@ -137,9 +137,13 @@ Environment variables are loaded through modular scripts in `~/.config/bash.d/`,
 
 `md prune` removes specialized and fork images that are no longer referenced by any container. Without a global `--runtime` selection, it checks every installed supported runtime and cleans each runtime's build cache.
 
+### Writable-layer size
+
+`md list --stats` reports how much each container wrote to its writable layer. On a local Linux host, md measures the overlay layer directly when it can read it. Otherwise, for example with Docker Desktop, a VM-backed Podman machine, or a remote runtime, md uses the size that Docker or Podman reports. When neither method works for a container, md leaves its disk usage out and keeps the measurements of the other containers. Programs that use md's Go client get the same measurements and an error for the containers it could not measure.
+
 ### Container cleanup
 
-`md purge` removes the container immediately, without waiting for a stop timeout. It also removes its SSH configuration, git remotes on the host, and (for non-ephemeral Tailscale nodes) the device from your tailnet. The container's filesystem is permanently deleted.
+`md purge` removes the container immediately, without waiting for a stop timeout. It also removes its SSH configuration and git remotes on the host. The container's filesystem is permanently deleted. Before it purges a running container, md checks repositories that an agent cloned in the container without mapping them; see [Purge](./commands#purge). Tailscale removes the container's ephemeral node from your tailnet on its own after the node goes offline.
 
 `md stop` preserves the container on disk. A subsequent `md start` revives it with a fresh SSH port and configuration.
 

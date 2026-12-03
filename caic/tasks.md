@@ -24,6 +24,10 @@ The transcript streams agent text and tool calls. Expand a tool call to inspect 
 
 Follow the agent while it runs. When a task waits for another message or asks a structured question, respond to continue. A message you send while the agent works is queued and delivered after the current turn; later messages append to the same queued prompt. Choose **Edit**, or press `Arrow Up` in an empty composer, to move the queued prompt back into the composer. When the harness retries a dropped model request, for example a Codex stream reconnect, the transcript shows the retry notice. Agents can also render interactive widgets in the conversation.
 
+The **Full screen** button in the task header expands the conversation to the whole window and hides the surrounding chrome. Your draft and focus stay in place, and closing a task view returns to the same presentation.
+
+When your browser allows notifications from caic, it tells you when a task is ready for you or a provider quota is available again, also while the caic tab is hidden. A task that became ready while the connection was down notifies you when caic reconnects. caic keeps the hidden tab's task list connected only when notifications are allowed.
+
 <figure class="docs-figure">
   <ThemedScreenshot light="/screenshots/frontend/desktop/task-running-light.webp" dark="/screenshots/frontend/desktop/task-running-dark.webp" alt="Running agent task with streamed output and tool activity" :width="1280" :height="800" />
   <figcaption>Watch tool activity and output as the agent works.</figcaption>
@@ -48,7 +52,7 @@ Task cards show running background commands, subagents, and watches as icons bes
   <figcaption>Background work keeps a task running and stays visible on its card and below the conversation.</figcaption>
 </figure>
 
-Agent links to generated images and files open in a document pane beside the conversation. Prompt images appear as thumbnails and open in the same pane. caic serves them from the task log, so they survive reloads. The conversation stays mounted while you read, and app-viewport full screen hides the surrounding chrome. caic previews Markdown with relative links and images, PDFs, audio, video, bounded text, and CAD models: STL, STEP or STP, compressed STEP, and 3MF with filament colors and printing plates where the file provides them. Mermaid diagrams render inline in Markdown. Other files offer a raw download. A file link with a line suffix, such as `#L10`, `:10`, or `&line=10`, opens the file with that line highlighted. A `conversation://` link opens the caic task that holds that conversation. Otherwise, inside an active Antigravity task, it opens that agy conversation's transcript in the document pane. On mobile, the task and document use separate views. These files depend on the task's retained runtime, so save artifacts you need before purging it.
+Agent links to generated images and files open in a document pane beside the conversation. Prompt images appear as thumbnails and open in the same pane. caic serves them from the task log, so they survive reloads. The conversation stays mounted while you read, and app-viewport full screen hides the surrounding chrome. caic previews Markdown with relative links and images, PDFs, audio, video, bounded text, and CAD models: STL, STEP or STP, compressed STEP, and 3MF with filament colors and printing plates where the file provides them. Mermaid diagrams render inline in Markdown. Other files offer a raw download. A file link with a line suffix, such as `#L10`, `:10`, or `&line=10`, opens the file with that line highlighted. A `conversation://` link opens the caic task that holds that conversation. Otherwise, inside an active Antigravity task, it opens that agy conversation's transcript in the document pane. Text previews and diffs offer a word wrap button in their toolbar; unwrapped source is the default. Long file paths shorten from the left so the filename stays visible. On mobile, the task and document use separate views; use the browser's back action or `Escape` to close a view. These files depend on the task's retained runtime, so save artifacts you need before purging it.
 
 ## Review and push
 
@@ -61,7 +65,7 @@ Open a repository's changes from the task card or task view. Check commit histor
 
 Choose the appropriate push action to send a task branch to its remote, or squash-push the changes to the default branch. caic scans for common secrets before pushing; treat this as a safety net, not a guarantee. When the repository has a pre-push hook, caic runs it inside the task container against the commit being pushed, and a rejection stops the push. The task timeline shows each push as one entry with the hook's output; cancel a running push from that entry. A multi-repository push can succeed for some repositories and fail for others. When a push stops after Git updated some branches, the result lists each confirmed repository, branch, and commit. Inspect the result before retrying.
 
-The changes view lists initialized submodules, including nested ones, under their repository with their own status and file diffs. A push first publishes each changed submodule commit that the pushed commits pin. It goes to the submodule's remote under the task branch name, even when you squash-push the repository to its default branch. caic refuses a push that changes a submodule's source URL.
+The changes view lists initialized submodules, including nested ones, under their repository with their own status and file diffs. Task cards show how many submodules changed beside the file totals. caic compares a detached submodule with the commit that its parent repository pins, so changes that a push already published leave the card once the parent advances. A push first publishes each changed submodule commit that the pushed commits pin. It goes to the submodule's remote under the task branch name, even when you squash-push the repository to its default branch. caic refuses a push that changes a submodule's source URL.
 
 [GitHub](./github) and [GitLab](./gitlab) integration provide pull request or merge request creation and CI monitoring. Check your forge setup before enabling automatic CI repair or PR creation in **Settings**.
 
@@ -71,7 +75,7 @@ Open a task's **Performance** view from the stats icon in the task header or the
 
 A **Turn durations** strip leads to each turn's view, and the duration at the end of each transcript turn opens it directly. The turn view shows:
 
-- A timeline of model, tool, subagent, subagent tool, and background spans. Activate a span to reveal and open its transcript item.
+- A timeline of model, tool, subagent, subagent tool, and background spans, plus an **Awaiting you** lane while the agent waits for your answer to its question. Activate a span to reveal and open its transcript item.
 - Tokens for each model call, with context size against the context window.
 - Time spent in each tool.
 - CPU and memory lanes from the retained resource samples.
@@ -82,9 +86,9 @@ A **Turn durations** strip leads to each turn's view, and the duration at the en
   <figcaption>See where a turn spent its time and how its context grew.</figcaption>
 </figure>
 
-A running turn grows live. Use the previous and next buttons, or `←` and `→`, to step between turns. A past context's duration opens its context view with why it ended, its context size at the end of each turn, and its turn totals. When the harness reports no cost, caic estimates it from built-in token prices, and the turn details name the cost source.
+Turn time excludes the time the agent only waits for your answers. Work that continues beside an open question, such as a background subagent, still counts. While a running turn only waits for an answer, its time stops and its label reads "awaiting you". A running turn grows live. Use the previous and next buttons, or `←` and `→`, to step between turns. A past context's duration opens its context view with why it ended, its context size at the end of each turn, and its turn totals. When the harness reports no cost, caic estimates it from built-in token prices, and the turn details name the cost source.
 
-The account menu's **Monitoring** page groups three sections. **Usage** shows cross-task daily trends with range and subject filters. **System** shows live whole-machine CPU, memory, network, and filesystem history, including per-CPU meters and any sampling error. **Metrics** lists server operation measurements with counts, percentiles, and observed ranges. Whole-machine health also appears in the header as always-visible CPU and memory icons. Green means below 80%, orange means 80% or more, red means 90% or more, and gray means a sampling error or disconnected updates. The icons open **Monitoring > System**.
+The account menu's **Monitoring** page groups three sections. **Usage** shows cross-task daily trends with range and subject filters. **System** shows whole-machine CPU, memory, network, and filesystem history and any sampling error, and refreshes as new host measurements arrive. **Metrics** lists server operation measurements with counts, percentiles, and observed ranges. Whole-machine health also appears in the header as always-visible CPU and memory icons. Green means below 80%, orange means 80% or more, red means 90% or more, and gray means a sampling error or disconnected updates. The icons open **Monitoring > System**.
 
 <figure class="docs-figure">
   <ThemedScreenshot light="/screenshots/frontend/desktop/task-stats-light.webp" dark="/screenshots/frontend/desktop/task-stats-dark.webp" alt="Task statistics showing token usage, reported cost, and tool timing" :width="1280" :height="800" />
@@ -101,7 +105,19 @@ The account menu's **Monitoring** page groups three sections. **Usage** shows cr
   <figcaption>Compare usage across tasks and days.</figcaption>
 </figure>
 
-When host CPU or memory is under pressure, the task list colors the tasks that contribute most to it.
+When host CPU or memory is under pressure, the task list colors the tasks that contribute most to it. The busiest task takes the host's level. The next task is colored orange when it uses at least 5% of the host's capacity, and each later task also needs at least half the usage of the task before it.
+
+### Measurement cadence
+
+Host measurements refresh every five seconds while a task works and every thirty seconds when all tasks are idle. A working container streams its resource measurements continuously, and an idle container refreshes every thirty seconds. A task with running background work keeps the active cadence while it waits or asks for input.
+
+The **Disk** chart shows the task container's writable layer. It refreshes every five minutes while the task is active and every fifteen minutes while it is idle, and caic measures a container right away when its task starts or stops. Before the first measurement, the chart reads **Waiting for first measurement**. When no measurement is possible, it reads **Unavailable**. caic measures the layer directly on the host when it can; otherwise it uses the writable-layer size that Docker or Podman reports. With more than one runtime, each runtime's readings appear as it finishes measuring. A stopped task keeps its last measurement, also across a server restart, and a revived task shows it until a new run supplies a fresh reading.
+
+### CPU throttling under memory pressure
+
+When host memory stays at 80% or more for five seconds, or caic gets no valid host memory reading for 30 seconds, caic lowers the CPU quota of every running task whose quota is above one CPU. The reduced quota is half the normal quota, rounded down to whole CPUs, and at most two CPUs. A task with a 6-CPU quota runs with 2 CPUs, and a task with a 3-CPU quota runs with 1. caic restores the normal quotas after host memory stays below 75% for 15 seconds.
+
+A throttle badge on the task card's resource indicator and on the task header's Performance icon shows a reduced task. The CPU chart in the Performance view shades the periods when throttling took effect.
 
 Provider cards show available quota information. Support and freshness vary by provider; an unknown balance does not mean unlimited capacity.
 

@@ -59,6 +59,7 @@ export default defineConfig({
             { text: "GitLab", link: "/caic/gitlab" },
             { text: "Voice", link: "/caic/voice" },
             { text: "MCP access", link: "/caic/mcp" },
+            { text: "HTTP API", link: "/caic/api" },
             { text: "Go Mode on Android", link: "/caic/android" },
           ],
         },

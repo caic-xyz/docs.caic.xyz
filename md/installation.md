@@ -6,10 +6,14 @@
 
 ## Prerequisites
 
-- **Docker or Podman**
+- **Docker with the Buildx plugin and BuildKit enabled, or Podman**
 - **git**
 
-md uses Docker when both runtime commands are installed. It selects Podman automatically only when the `docker` command is not installed. Pass the global flag `--runtime docker` or `--runtime podman` before a command to select one explicitly. Use `--runtime podman` when a Podman compatibility shim provides the `docker` command.
+md checks that `docker buildx version` runs and that `DOCKER_BUILDKIT` is unset or set to `1`. Install the [Docker Buildx plugin](https://github.com/docker/buildx) if the check fails.
+
+md uses Docker when both runtime commands are installed and Docker passes this check. When Docker fails the check and Podman is installed, md prints a warning and uses Podman. When you select Docker explicitly, md reports the missing prerequisite instead. Pass the global flag `--runtime docker` or `--runtime podman` before a command to select one explicitly. Use `--runtime podman` when a Podman compatibility shim provides the `docker` command.
+
+Commands that find a container from your repository and branch search Docker and Podman together, so `md diff`, `md pull`, `md stop`, and similar commands find a container in either runtime without `--runtime`.
 
 ### Platform-specific notes
 

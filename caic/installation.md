@@ -3,9 +3,9 @@
 ## Prerequisites
 
 - Linux or macOS on amd64 or arm64
-- **Docker or Podman** installed and usable by your user
+- **Docker or Podman** installed and usable by your user. Docker also needs the [Buildx plugin](https://github.com/docker/buildx) and enabled BuildKit: leave `DOCKER_BUILDKIT` unset or set it to `1`.
 
-caic uses Docker when both runtime commands are installed, and Podman when only Podman is installed. [Configuration](./configuration) covers choosing the runtime for new tasks.
+caic discovers runtimes through [md](../md/installation#prerequisites). It offers Docker when Docker passes this check, and Podman when Podman is installed. If Docker fails the check, caic logs a warning and uses Podman when it is available. [Configuration](./configuration) covers choosing the runtime for new tasks.
 
 ## Install
 
@@ -30,9 +30,23 @@ After installation, caic is running on `http://localhost:2242`. The default `roo
 
 caic watches its own executable and `config.toml` and restarts when either changes.
 
+On Linux, caic starts with the systemd user manager, so it does not need a graphical login. To start caic at boot and keep it running after you log out, for example on a headless server, enable lingering:
+
+```bash
+loginctl enable-linger "$USER"
+```
+
+If you enabled caic under `graphical-session.target` with an earlier release, run `systemctl --user reenable caic.service` after updating to refresh its enablement links.
+
+On Linux, tasks get KVM acceleration when the service user can write `/dev/kvm`. When it cannot, the installer prints the missing step. Usually you join the device's group with `sudo usermod -aG kvm "$USER"` and reboot, so the user service gains the group. When `/dev/kvm` is missing, enable virtualization (Intel VT-x or AMD-V) in the firmware settings. On Debian and Ubuntu, `sudo apt install cpu-checker && kvm-ok` diagnoses the problem.
+
 caic imports `PATH`, `SSH_AUTH_SOCK`, and other exported values from your interactive login shell at startup. To use only the service environment instead, set `[core] shell_env = false` in `config.toml`. On Linux, the unit then reads service-only overrides, such as adding a directory to `PATH`, from the optional `~/.config/systemd/user/caic.env`.
 
 On macOS, the launchd agent sets no working directory, so do not rely on the relative default `root = "."`. Set `[core] root` to an absolute repository parent directory.
+
+### Upgrade Linux amd64 from v0.5.6 through v0.8.1
+
+On Linux amd64, caic v0.5.6 through v0.8.1 look for a release archive that newer releases no longer publish, so automatic updates fail. Rerun the install command above to upgrade directly. Alternatively, install [v0.16.0](https://github.com/caic-xyz/caic/releases/tag/v0.16.0) manually; automatic updates resume from there.
 
 ### Upgrade from an earlier macOS agent
 

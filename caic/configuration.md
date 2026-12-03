@@ -64,7 +64,7 @@ shell_env = false
 
 **`[core.env]`**
 
-Feature and provider credentials that caic looks up by name. Depending on the feature, an omitted key can fall back to a harness environment table or the caic server process environment. Common values include `TAILSCALE_API_KEY` for ephemeral container nodes and provider keys used for generated titles, CI failure summaries, and commit messages. Embedded voice reads provider keys from the process environment instead. This table does not add arbitrary variables to the server process or task containers. Put service-wide variables such as `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`, or `PATH` in the process environment. A systemd installation can set them in `~/.config/caic/caic.env`.
+Feature and provider credentials that caic looks up by name. Depending on the feature, an omitted key can fall back to a harness environment table or the caic server process environment. Common values include `TAILSCALE_API_KEY` for ephemeral container nodes, which a token saved in **Settings** overrides (see [Tailscale for tasks](#tailscale-for-tasks)), and provider keys used for generated titles, CI failure summaries, and commit messages. Embedded voice reads provider keys from the process environment instead. This table does not add arbitrary variables to the server process or task containers. Put service-wide variables such as `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`, or `PATH` in the process environment. A systemd installation can set them in `~/.config/caic/caic.env`.
 
 For supported provider usage cards, caic looks for the recognized API key first in `[core.env]`, then in any `[harness.<name>.env]` table, and finally in the server process environment. API-key usage cards are available for DeepSeek, OpenRouter, and Xiaomi. Claude Code and Codex usage cards use their authenticated sessions instead. Antigravity quota reporting uses the authenticated `agy` CLI. Title, summary, and commit-message generation reads provider keys from `[core.env]` and then the server process environment.
 
@@ -93,7 +93,9 @@ Image pruning uses the same cron syntax. It removes md-built images that no cont
 
 `~/.config/caic/preferences.json` stores per-user settings independent of `config.toml`. Edit it directly or through the Settings UI, which exposes the container image, CPU architecture and platform, CPU cores, the preferred runtime when both Docker and Podman are available, well-known caches, custom cache mappings, custom host mounts, purge delay, auto-fix CI and PR toggles, per-model thinking effort, per-harness context compaction settings, per-harness model refresh, and version information with manual update checks.
 
-The purge delay is the recovery window for an active or crashed task after you choose Purge. The default is 15 seconds and the allowed range is 10 seconds to 24 hours. Reviving the task during this window cancels deletion. Purging a task that is already stopped deletes it immediately.
+The purge delay is the recovery window for an active or crashed task after you choose Purge. `purgeDelay` holds it in seconds. The default is 15 seconds and the allowed range is 10 seconds to 24 hours. Reviving the task during this window cancels deletion. Purging a task that is already stopped deletes it immediately.
+
+When you edit `preferences.json` by hand, write each member name in the exact case that caic writes, and only once per object. caic rejects a file with another case or a duplicate name. A user entry without `settings` uses the default settings.
 
 <figure class="docs-figure">
   <ThemedScreenshot light="/screenshots/frontend/desktop/settings-mounts-light.webp" dark="/screenshots/frontend/desktop/settings-mounts-dark.webp" alt="caic Settings page with opt-in build caches and enabled custom host mounts" :width="1600" :height="900" />
@@ -101,6 +103,19 @@ The purge delay is the recovery window for an active or crashed task after you c
 </figure>
 
 caic detects every available container runtime at startup. When more than one is available, choose the default for new tasks in Settings. Each task keeps the runtime it was created with. Sudo is unavailable with rootless Podman, so select Docker for sudo-enabled tasks.
+
+### Tailscale for tasks
+
+Tasks can join your tailnet as ephemeral [Tailscale](../md/tailscale) nodes. caic offers the Tailscale option only while it has a Tailscale API access token that can create pre-authorized keys and that expires in more than an hour. Without one, task creation and forks with Tailscale fail with the reason.
+
+Set the token in **Settings > Server > Tailscale**. The local operator and administrators see this section. It shows the active token's key ID, where it comes from, and when it expires, and links to the [Tailscale admin console](https://console.tailscale.com/admin/settings/keys) to create one. caic verifies a token with Tailscale before it saves it in `settings.json`. A saved token takes precedence over `TAILSCALE_API_KEY` from `[core.env]` or the process environment; remove it to fall back to that value. New tasks use a saved or removed token immediately.
+
+<figure class="docs-figure">
+  <ThemedScreenshot light="/screenshots/frontend/desktop/settings-server-light.webp" dark="/screenshots/frontend/desktop/settings-server-dark.webp" alt="caic Server Settings with the Tailscale API access token, node tags, model reload, and version sections" :width="1600" :height="900" />
+  <figcaption>Set the Tailscale API access token and node tags for new tasks.</figcaption>
+</figure>
+
+The same section sets the space-separated tags of new tasks' nodes. The default is `tag:caic`, so your tailnet policy can tell caic's task containers from containers you start with md directly. The token's owner must own each tag. Before you start Tailscale tasks after upgrading, let the token's owner apply `tag:caic` in your tailnet policy, or save `tag:md` to keep the previous tag. A revived task keeps the tags its node had.
 
 ### `[server]`
 

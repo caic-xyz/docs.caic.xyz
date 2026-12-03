@@ -30,7 +30,11 @@ You can also wait for the provider's limit to reset and continue the existing ta
 
 **Stop** shuts down the task container while preserving its workspace for revival. **Purge** deletes the container and leaves archived task history.
 
-Purging an active or crashed task first stops it and offers a recovery window. The default is 15 seconds; **Settings** permits 10 seconds to 24 hours. Revive during that window to cancel deletion. Purging an already stopped task deletes it immediately.
+Purging an active or crashed task first stops it and offers a recovery window. The default is 15 seconds; **Settings** permits 10 seconds to 24 hours. Revive during that window to cancel deletion. Revival cancels the scheduled purge right away, and you can request a new purge as soon as the revived session is ready. Purging an already stopped task deletes it immediately.
+
+If the runtime fails to stop a task, the task stays **Stopping**. Choose **Purge** on it in the task list or the task detail header to retry the stop and delete it.
+
+After a purge, caic deletes the task's host branch only when it is safe. Before it stops the container, caic records each branch tip it observed with a clean working tree. It deletes the host branch only when the branch still points at that tip, the tip is merged into the branch's base, and no host worktree has the branch checked out. caic keeps a branch whose tip changed, because someone may have committed to it, and a branch that a worktree uses. Reviving the task discards the recorded tips.
 
 Save generated files and push the changes you need before purging. Archived history does not replace the deleted container filesystem.
 
