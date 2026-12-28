@@ -47,7 +47,7 @@ When an agent presents a plan, review it before continuing.
 When an agent delegates work, the conversation keeps one row per subagent run with its status, model, and time. Select a row to open that subagent beside the conversation, with its prompt, live transcript, and result. A subagent that the agent resumes stays one conversation with a turn for each run.
 
 <figure class="docs-figure">
-  <ThemedScreenshot light="/screenshots/frontend/desktop/task-subagent-light.webp" dark="/screenshots/frontend/desktop/task-subagent-dark.webp" alt="A subagent's two turns open beside the conversation that delegated the work, which lists five subagent runs with their models and times" :width="1280" :height="800" mobile-light="/screenshots/frontend/mobile/task-subagent-light.webp" mobile-dark="/screenshots/frontend/mobile/task-subagent-dark.webp" :mobile-width="390" :mobile-height="844" />
+  <ThemedScreenshot light="/screenshots/frontend/desktop/task-subagent-light.webp" dark="/screenshots/frontend/desktop/task-subagent-dark.webp" alt="A subagent's two turns open beside the conversation that delegated the work, which lists five subagent runs with their models and times, two of them still running" :width="1280" :height="800" mobile-light="/screenshots/frontend/mobile/task-subagent-light.webp" mobile-dark="/screenshots/frontend/mobile/task-subagent-dark.webp" :mobile-width="390" :mobile-height="844" />
   <figcaption>Read what a subagent did without losing your place in the conversation.</figcaption>
 </figure>
 
@@ -94,7 +94,7 @@ Open a task's **Performance** view from the stats icon in the task header or the
 Performance starts with the turns and subagents of the task by the clock, so you can see which subagents ran side by side and which one held up the rest. Long pauses are shortened. The table below gives the time, tokens, and cost of each subagent run, where `≥` marks a lower bound and `—` a value the harness does not report. Select a bar to open its turn or subagent.
 
 <figure class="docs-figure">
-  <ThemedScreenshot light="/screenshots/frontend/desktop/task-performance-light.webp" dark="/screenshots/frontend/desktop/task-performance-dark.webp" alt="Performance view with four turns and five subagent runs on one time axis, above a table of each run's time, tokens, and cost" :width="1280" :height="800" mobile-light="/screenshots/frontend/mobile/task-performance-light.webp" mobile-dark="/screenshots/frontend/mobile/task-performance-dark.webp" :mobile-width="390" :mobile-height="844" />
+  <ThemedScreenshot light="/screenshots/frontend/desktop/task-performance-light.webp" dark="/screenshots/frontend/desktop/task-performance-dark.webp" alt="Performance view with three turns and five subagent runs, two still running, on one time axis, above a table of each run's time, tokens, and cost" :width="1280" :height="800" mobile-light="/screenshots/frontend/mobile/task-performance-light.webp" mobile-dark="/screenshots/frontend/mobile/task-performance-dark.webp" :mobile-width="390" :mobile-height="844" />
   <figcaption>Compare what each subagent took and what it cost.</figcaption>
 </figure>
 
