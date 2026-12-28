@@ -13,7 +13,7 @@ caic titles the task from your prompt and updates the title as the work changes.
 
 Use **Settings** to choose the default runtime, image, CPU settings, caches, and host mounts. Each task keeps the runtime it was created with. Sudo needs Docker; rootless Podman does not support it.
 
-The agent edits repository copies inside the container. Your host checkout stays separate. Multi-repository tasks share one conversation and container.
+The agent edits repository copies inside the container. Your host checkout stays separate. Multi-repository tasks share one conversation and container. caic lists the repository you selected first, then the others by path.
 
 ## Follow and steer the work
 
@@ -64,6 +64,10 @@ Task cards show running background commands, subagents, and watches as icons bes
 
 Agent links to generated images and files open in a document pane beside the conversation. Prompt images appear as thumbnails and open in the same pane. caic serves them from the task log, so they survive reloads. The conversation stays mounted while you read, and app-viewport full screen hides the surrounding chrome. caic previews Markdown with relative links and images, PDFs, audio, video, bounded text, and CAD models: STL, STEP or STP, compressed STEP, and 3MF with filament colors and printing plates where the file provides them. Mermaid diagrams render inline in Markdown. Other files offer a raw download. A file link with a line suffix, such as `#L10`, `:10`, or `&line=10`, opens the file with that line highlighted. A `conversation://` link opens the caic task that holds that conversation. Otherwise, inside an active Antigravity task, it opens that agy conversation's transcript in the document pane. Text previews and diffs offer a word wrap button in their toolbar; unwrapped source is the default. Long file paths shorten from the left so the filename stays visible. On mobile, the task and document use separate views; use the browser's back action or `Escape` to close a view. These files depend on the task's retained runtime, so save artifacts you need before purging it.
 
+### Find a task in the list
+
+The task list groups tasks under the first repository of each. The other repositories of a task also get a heading, without the task, so you can see their CI status. When a check fails on a repository's default branch, its heading shows **Fix CI**, which starts a task to repair it.
+
 Repositories without a running or waiting task keep their **Stopped** section collapsed when the page loads. Expand it to find a task to [revive](./recovery#revive-a-retained-task).
 
 ## Review and push
@@ -79,7 +83,7 @@ Choose the appropriate push action to send a task branch to its remote, or squas
 
 The changes view lists initialized submodules, including nested ones, under their repository with their own status and file diffs. Task cards show how many submodules changed beside the file totals. caic compares a detached submodule with the commit that its parent repository pins, so changes that a push already published leave the card once the parent advances. A push first publishes each changed submodule commit that the pushed commits pin. It goes to the submodule's remote under the task branch name, even when you squash-push the repository to its default branch. caic refuses a push that changes a submodule's source URL.
 
-An agent can also clone or create a repository under `~/src` that caic does not synchronize to your machine. The repository list shows those with changed files or unpushed commits after the task's own, and a broken-link icon in the task header marks them. Push that work from inside the container before you purge the task.
+An agent can also clone or create a repository under `~/src` that caic does not synchronize to your machine. The repository list shows those with changed files or unpushed commits after the task's own, and a broken-link icon in the task header marks them. **Task info** lists all of them with their branch, path, and remote. Push that work from inside the container before you purge the task.
 
 [GitHub](./github) and [GitLab](./gitlab) integration provide pull request or merge request creation and CI monitoring. Check your forge setup before enabling automatic CI repair or PR creation in **Settings**.
 

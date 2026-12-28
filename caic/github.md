@@ -7,11 +7,11 @@ Config keys are documented in [Configuration](./configuration#github). This page
 ## Features
 
 - **PR creation**: after syncing a task branch, caic opens a pull request with the task title and agent summary
-- **CI monitoring**: polls check-runs every 15-30 seconds, notifies the agent when CI passes or fails
+- **CI monitoring**: polls a task's check runs every 15 seconds and notifies the agent when CI passes or fails. The task list shows the CI status of each repository's default branch, checked at most every minute, or every 15 minutes without an active task
 - **Webhooks** (GitHub App): real-time events instead of polling
 - **Bot automation** (GitHub App): auto-creates tasks from issues, PRs, and `@caic` comments
 
-caic reads every page of a commit's check results before it decides whether CI passed. When GitHub Actions reports that a job could not acquire a runner and the other checks pass, the task's CI badge shows gray, because the run is incomplete rather than failed. Fix CI and automatic repair stay reserved for actual failures. When you rerun an incomplete run on the same commit, the badge refreshes, including when caic polls GitHub without an App.
+caic reads every page of a commit's check results before it decides whether CI passed. When GitHub Actions reports that a job could not acquire a runner and the other checks pass, the task's CI badge shows gray, because the run is incomplete rather than failed. Fix CI and automatic repair stay reserved for actual failures. Automatic repair acts only on the pull requests of tasks; to repair a failed default branch, choose **Fix CI** beside the repository in the task list. When you rerun an incomplete run on the same commit, the badge refreshes, including when caic polls GitHub without an App.
 
 ## Choosing a mode
 
