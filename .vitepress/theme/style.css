@@ -81,6 +81,22 @@
 .docs-figure--phone {
   margin-inline: auto;
 }
+.docs-figure--glasses {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 1rem;
+}
+.docs-figure--glasses img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+}
+.docs-figure--glasses figcaption {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
 .home-showcase {
   margin: 0 auto 4rem;
   width: min(1152px, calc(100% - 48px));

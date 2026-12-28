@@ -1,6 +1,6 @@
 # MCP Server
 
-caic exposes a Model Context Protocol (MCP) endpoint at `/api/caic/v1/mcp`. Clients such as Claude and ChatGPT can inspect repositories and coding tasks, create or steer tasks, and perform approved repository actions.
+caic exposes a Model Context Protocol (MCP) endpoint at `/api/caic/v2/mcp`. Clients such as Claude and ChatGPT can inspect repositories and coding tasks, create or steer tasks, and perform approved repository actions.
 
 ## Tools and resources
 
@@ -12,7 +12,8 @@ caic exposes a Model Context Protocol (MCP) endpoint at `/api/caic/v1/mcp`. Clie
 | `get_system_stats`           | `caic:server.admin` | Read whole-machine CPU, memory, network, and filesystem utilization  |
 | `tasks_list`                 | `caic:tasks.read`   | List tasks                                                           |
 | `task_get_detail`            | `caic:tasks.read`   | Read one task's detail, recent output, and optional file diffstats   |
-| `tasks_show_on_glasses`      | `caic:tasks.read`   | Show the first eight tasks on the client's connected glasses         |
+| `tasks_show_on_glasses`      | `caic:tasks.read`   | Show the task list on the client's connected glasses                 |
+| `task_show_on_glasses`       | `caic:tasks.read`   | Show one task's status on the client's connected glasses             |
 | `agent_last_message`         | `caic:tasks.read`   | Read an agent's most recent message                                  |
 | `task_create`                | `caic:tasks.create` | Create a coding task with zero or more repositories                  |
 | `task_send_message`          | `caic:tasks.write`  | Send a message to a task                                             |
@@ -36,7 +37,9 @@ Repository and task list tools are paginated. The MCP `resources/list` response 
 
 `task_get_detail` accepts `include_diffstat` to add each repository's committed and uncommitted file counts, branch, upstream, and ahead or behind counts. Its output is bounded to 32 KiB with an explicit truncation notice.
 
-`tasks_show_on_glasses` needs a [Go Mode](https://docs.gomode.dev/) client that declares connected glasses. The list goes only to the glasses, never to the model, so the assistant neither reads it aloud nor spends tokens on it. See [Voice](./voice#tasks-on-glasses) for how it looks and how to page through it. Without glasses, the tool fails with "No glasses are connected."
+`tasks_show_on_glasses` and `task_show_on_glasses` need a [Go Mode](https://docs.gomode.dev/) client that declares connected glasses, and caic lists them only for such a client. What they draw goes only to the glasses, never to the model, so the assistant neither reads it aloud nor spends tokens on it. See [Voice](./voice#tasks-on-glasses) for how the cards look and how to page through them.
+
+`task_create` accepts an optional `title`. caic keeps a title that you set and generates one otherwise.
 
 Tool results and resources use RFC 3339 times. The [HTTP API](./api#times-and-durations) uses Unix seconds instead.
 
@@ -51,8 +54,9 @@ The current read-only resources are:
 - `caic://catalog` for native-client task summaries
 - `caic://conversation/context` for the authorized conversation state that native clients read as model context
 - `gomode://notifications` for native-client notifications
+- `gomode://widget` for the task counts that Go Mode shows [beside the glasses clock](./voice#task-counts-beside-the-clock)
 
-The `caic:mcp.read` scope exposes repository and usage resources. The `caic:tasks.read` scope exposes task resources plus `caic://catalog`, `caic://conversation/context`, and `gomode://notifications`. The `caic:server.admin` scope exposes machine health. Resource instances outside the approved scopes are omitted from `resources/list`.
+The `caic:mcp.read` scope exposes repository and usage resources. The `caic:tasks.read` scope exposes task resources plus `caic://catalog`, `caic://conversation/context`, `gomode://notifications`, and `gomode://widget`. The `caic:server.admin` scope exposes machine health. Resource instances outside the approved scopes are omitted from `resources/list`.
 
 Clients that support subscriptions can listen for task or repository changes. When a client subscribes, caic delivers the current state of each subscribed resource. A later notification invalidates the resource, so read it again to get the latest state.
 
@@ -64,7 +68,11 @@ Remote clients can use OAuth 2.0 Authorization Code with PKCE or the Device Auth
 
 Most clients register through Dynamic Client Registration. A client that publishes an HTTPS Client ID Metadata Document can use that document as its client ID and authenticate with `private_key_jwt` instead.
 
-Point the client at the full endpoint URL, for example `https://caic.example.com/api/caic/v1/mcp`. The client discovers the authorization service and opens caic so you can sign in and approve access.
+Point the client at the full endpoint URL, for example `https://caic.example.com/api/caic/v2/mcp`. The client discovers the authorization service and opens caic so you can sign in and approve access.
+
+### Reconnect after the endpoint moved
+
+Releases up to v0.16.1 served MCP at `/api/caic/v1/mcp`. When you upgrade from one of them, change the URL to `/api/caic/v2/mcp` in each MCP client that you configured by hand, such as Claude Code or Codex, and sign in again. caic revokes every grant for the old endpoint on its first start. Go Mode finds the new endpoint by itself and only asks you to sign in.
 
 ### Consent and scopes
 

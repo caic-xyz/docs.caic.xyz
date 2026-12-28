@@ -9,13 +9,15 @@ A task is a conversation with a coding agent in its own container. You choose th
 3. Choose a harness and model. Available models depend on the installed harness and its credentials.
 4. Enter a concrete prompt and send it.
 
+caic titles the task from your prompt and updates the title as the work changes. To set your own, click the title at the top of the open task, type, and press `Enter`. caic keeps a title that you set. Clear it to have caic write one again.
+
 Use **Settings** to choose the default runtime, image, CPU settings, caches, and host mounts. Each task keeps the runtime it was created with. Sudo needs Docker; rootless Podman does not support it.
 
 The agent edits repository copies inside the container. Your host checkout stays separate. Multi-repository tasks share one conversation and container.
 
 ## Follow and steer the work
 
-The transcript streams agent text and tool calls. Expand a tool call to inspect its arguments and result. Native subagent and background-command cards show the activity the harness reports, including outcomes when available. The task header lists **Loaded skills** for the current context. The list resets after context compaction or a clear, while earlier loads stay linked in the transcript. Expand a past context to review its previous skills. Its duration opens the context's [Performance view](#inspect-usage-and-resources), which reports why the context ended and the context sizes that compaction reported.
+The transcript streams agent text and tool calls. Finished turns collapse to one row with the prompt, a count of the tools it used, and the subagents that ran. A collapsed tool call says what it did, such as a command's description or the lines an edit changed. Expand it to inspect its arguments and result, or select a file path to open the file beside the conversation. Subagent and background-command cards show the activity the harness reports, including outcomes when available. The task header lists **Loaded skills** for the current context. The list resets after context compaction or a clear, while earlier loads stay linked in the transcript. Expand a past context to review its previous skills. Its duration opens the context's [Performance view](#inspect-usage-and-resources), which reports why the context ended and the context sizes that compaction reported.
 
 <figure class="docs-figure">
   <ThemedScreenshot light="/screenshots/frontend/desktop/task-detail-light.webp" dark="/screenshots/frontend/desktop/task-detail-dark.webp" alt="Task transcript with streamed agent output, tool calls, repository state, and a message composer" :width="1280" :height="800" />
@@ -40,10 +42,18 @@ When your browser allows notifications from caic, it tells you when a task is re
 
 When an agent presents a plan, review it before continuing.
 
+### Follow subagents
+
+When an agent delegates work, the conversation keeps one row per subagent run with its status, model, and time. Select a row to open that subagent beside the conversation, with its prompt, live transcript, and result. A subagent that the agent resumes stays one conversation with a turn for each run.
+
 <figure class="docs-figure">
-  <ThemedScreenshot light="/screenshots/frontend/desktop/task-native-subagents-light.webp" dark="/screenshots/frontend/desktop/task-native-subagents-dark.webp" alt="Delegated agent activity rendered within the task conversation" :width="1280" :height="800" />
-  <figcaption>Delegated work stays inside the task that owns it.</figcaption>
+  <ThemedScreenshot light="/screenshots/frontend/desktop/task-subagent-light.webp" dark="/screenshots/frontend/desktop/task-subagent-dark.webp" alt="A subagent's two turns open beside the conversation that delegated the work, which lists five subagent runs with their models and times" :width="1280" :height="800" mobile-light="/screenshots/frontend/mobile/task-subagent-light.webp" mobile-dark="/screenshots/frontend/mobile/task-subagent-dark.webp" :mobile-width="390" :mobile-height="844" />
+  <figcaption>Read what a subagent did without losing your place in the conversation.</figcaption>
 </figure>
+
+Step through the task's subagents with the arrow buttons or the `←` and `→` keys. The subagent count in the task header lists all of them, including those in collapsed turns. The view has its own URL, so you can link to one subagent. What it shows depends on what the harness reports.
+
+### Background work
 
 Task cards show running background commands, subagents, and watches as icons beside the model, and a failed turn's error while the task waits. Hover over or tap the icons to list each running item by name. An Antigravity command that is still running when its turn ends becomes a background command. The task stays running until agy reports the command's end and finishes the turn that it wakes, and the late output attaches to the command's original row.
 
@@ -53,6 +63,8 @@ Task cards show running background commands, subagents, and watches as icons bes
 </figure>
 
 Agent links to generated images and files open in a document pane beside the conversation. Prompt images appear as thumbnails and open in the same pane. caic serves them from the task log, so they survive reloads. The conversation stays mounted while you read, and app-viewport full screen hides the surrounding chrome. caic previews Markdown with relative links and images, PDFs, audio, video, bounded text, and CAD models: STL, STEP or STP, compressed STEP, and 3MF with filament colors and printing plates where the file provides them. Mermaid diagrams render inline in Markdown. Other files offer a raw download. A file link with a line suffix, such as `#L10`, `:10`, or `&line=10`, opens the file with that line highlighted. A `conversation://` link opens the caic task that holds that conversation. Otherwise, inside an active Antigravity task, it opens that agy conversation's transcript in the document pane. Text previews and diffs offer a word wrap button in their toolbar; unwrapped source is the default. Long file paths shorten from the left so the filename stays visible. On mobile, the task and document use separate views; use the browser's back action or `Escape` to close a view. These files depend on the task's retained runtime, so save artifacts you need before purging it.
+
+Repositories without a running or waiting task keep their **Stopped** section collapsed when the page loads. Expand it to find a task to [revive](./recovery#revive-a-retained-task).
 
 ## Review and push
 
@@ -67,11 +79,20 @@ Choose the appropriate push action to send a task branch to its remote, or squas
 
 The changes view lists initialized submodules, including nested ones, under their repository with their own status and file diffs. Task cards show how many submodules changed beside the file totals. caic compares a detached submodule with the commit that its parent repository pins, so changes that a push already published leave the card once the parent advances. A push first publishes each changed submodule commit that the pushed commits pin. It goes to the submodule's remote under the task branch name, even when you squash-push the repository to its default branch. caic refuses a push that changes a submodule's source URL.
 
+An agent can also clone or create a repository under `~/src` that caic does not synchronize to your machine. The repository list shows those with changed files or unpushed commits after the task's own, and a broken-link icon in the task header marks them. Push that work from inside the container before you purge the task.
+
 [GitHub](./github) and [GitLab](./gitlab) integration provide pull request or merge request creation and CI monitoring. Check your forge setup before enabling automatic CI repair or PR creation in **Settings**.
 
 ## Inspect usage and resources
 
 Open a task's **Performance** view from the stats icon in the task header or the resource indicator on its task card. It shows token usage, cost, tool timing, sampled container resources, and the task's configured CPU ceiling when the runtime reports it. Task CPU usage stays aggregate because the runtime stream has no per-CPU breakdown, and an explicit ceiling excludes inherited cgroup limits and process affinity. The process view shows running processes in a continuous tree.
+
+Performance starts with the turns and subagents of the task by the clock, so you can see which subagents ran side by side and which one held up the rest. Long pauses are shortened. The table below gives the time, tokens, and cost of each subagent run, where `≥` marks a lower bound and `—` a value the harness does not report. Select a bar to open its turn or subagent.
+
+<figure class="docs-figure">
+  <ThemedScreenshot light="/screenshots/frontend/desktop/task-performance-light.webp" dark="/screenshots/frontend/desktop/task-performance-dark.webp" alt="Performance view with four turns and five subagent runs on one time axis, above a table of each run's time, tokens, and cost" :width="1280" :height="800" mobile-light="/screenshots/frontend/mobile/task-performance-light.webp" mobile-dark="/screenshots/frontend/mobile/task-performance-dark.webp" :mobile-width="390" :mobile-height="844" />
+  <figcaption>Compare what each subagent took and what it cost.</figcaption>
+</figure>
 
 A **Turn durations** strip leads to each turn's view, and the duration at the end of each transcript turn opens it directly. The turn view shows:
 

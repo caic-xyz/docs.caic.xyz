@@ -43,7 +43,7 @@ All well-known build caches (Go modules, Cargo registries, npm, pip, Gradle, Mav
 
 md prefers Docker when both runtime commands are installed and selects Podman automatically only when the `docker` command is absent. You can force a choice with `--runtime docker` or `--runtime podman`. Explicitly select Podman when a compatibility shim provides a command named `docker`.
 
-Docker and rootful Podman adapt the container user to the host UID and GID. Rootless Podman instead maps the host user to the image's fixed UID/GID `1000:1000`. This keeps bind-mounted configuration writable without recursively changing ownership across the container home. When a rootless Podman fork is created from a snapshot, md restores user ownership inside the fork before work resumes.
+On Linux, Docker and rootful Podman use the host UID and GID, which md sets while it builds the host-specific layer. Rootless Podman instead maps the host user to the image's fixed UID/GID `1000:1000`. This keeps bind-mounted configuration writable without recursively changing ownership across the container home. When a rootless Podman fork is created from a snapshot, md restores user ownership inside the fork before work resumes.
 
 ## How the specialized image is built
 
@@ -77,7 +77,7 @@ md tracks several pieces of information to decide whether the specialized image 
 
 Only caches whose host directories **currently exist** are tracked. If you remove `~/.cache/pip`, the pip cache is silently excluded; no rebuild is triggered. If you later re-create it, the cache set changes and triggers a rebuild.
 
-For images pulled from a registry, md checks whether a newer version is available without downloading it: a quick metadata check, not a full image pull. If a later pull fails and a local copy already exists, md warns and rebuilds from that local copy. This keeps existing environments usable during registry outages.
+For images pulled from a registry, md checks whether a newer version is available without downloading it: a quick metadata check, not a full image pull. If a later pull fails, or makes no progress for 5 minutes, and a local copy already exists, md warns and rebuilds from that local copy. This keeps existing environments usable during registry outages.
 
 ## Cache injection design
 

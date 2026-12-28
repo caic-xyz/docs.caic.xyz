@@ -12,6 +12,12 @@ Dashboard sessions expire and require a new login. Forge access tokens are refre
 
 caic supports login with GitHub, GitLab, and Google. Google authenticates dashboard access only and does not grant repository or forge authority. Set each provider's `allowed_users` list for a private deployment. Leaving it unset permits any account that completes that provider's login flow.
 
+### Sign in with another device
+
+On a device where typing a password is inconvenient, choose **Sign in with another device** on the sign-in page. It shows a QR code and a device code. Scan the QR code with a phone that can sign in, check the account and the code, then tap **Approve sign-in**. You can also open `/device` on the phone and type the code.
+
+Approve only a sign-in that you started. Never approve a code or link that someone sent you.
+
 ### No-auth mode
 
 Without an OAuth login provider, ordinary enabled dashboard and API routes require no login. MCP is still disabled when the server listens on a non-loopback address, and webhook endpoints still require their configured secret verification. Use no-auth mode only on localhost or a network where every peer is trusted, such as a private tailnet.

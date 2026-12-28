@@ -81,7 +81,7 @@ On the host, the container-specific remote keeps a remote-tracking ref for each 
 
 md uses Docker when both runtime commands are installed. It selects Podman automatically only when the `docker` command is not installed. To force one, place `--runtime docker` or `--runtime podman` before the command. Use `--runtime podman` when a Podman compatibility shim provides the `docker` command. The selected runtime owns that command's containers and images.
 
-With rootless Podman, the host user maps to the image's fixed `user` account at UID/GID `1000:1000`. This keeps host config mounts writable even when your host UID and GID differ. Docker and rootful Podman instead adapt the container account to your host IDs.
+With rootless Podman, the host user maps to the image's fixed `user` account at UID/GID `1000:1000`. This keeps host config mounts writable even when your host UID and GID differ. On Linux, Docker and rootful Podman instead use your host IDs. md gives the account those IDs when it builds the host-specific layer, so containers start without changing file ownership.
 
 ### Mapping multiple repos
 
@@ -135,7 +135,7 @@ Environment variables are loaded through modular scripts in `~/.config/bash.d/`,
 
 ### Image pruning
 
-`md prune` removes specialized and fork images that are no longer referenced by any container. Without a global `--runtime` selection, it checks every installed supported runtime and cleans each runtime's build cache.
+`md prune` removes specialized and fork images, and outdated copies of the `md-root` and `md-user` images, that no container uses. A build also removes the images it replaced, unless something still uses them. Without a global `--runtime` selection, it checks every installed supported runtime and cleans each runtime's build cache.
 
 ### Writable-layer size
 

@@ -135,7 +135,7 @@ When building images locally (`md build-image`), the `GITHUB_TOKEN` is passed as
 - **Agent config directories**: bind-mounted read-write (e.g. `~/.claude`, `~/.config/opencode`)
 - **Build caches**: baked into image at build time (one-way copy, not live-mount)
 - **`/etc/localtime`**: bind-mounted read-only (timezone sync, on Linux, macOS, and Windows)
-- **`/dev/kvm`**: passed through automatically when it is available and writable on the host
+- **`/dev/kvm`**: passed through automatically when it is available and writable on the host. md warns when the container account cannot open it, as can happen with rootless Podman. See [Installation](./installation#kvm-with-rootless-podman)
 - **`/dev/net/tun`**: with `--tailscale` or `--sudo`
 - **`/dev/fuse`**: with `--sudo`
 - **Raw USB devices and attached USB serial adapters**: with `--usb` (Linux only). Raw USB devices attached later appear automatically. Restart the container to add a newly attached `/dev/ttyUSB*` or `/dev/ttyACM*` adapter

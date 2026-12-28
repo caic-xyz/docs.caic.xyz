@@ -28,11 +28,9 @@ make -C ../caic screenshots-check
 pnpm run screenshots:import
 ```
 
-For another checkout, pass `--source /path/to/caic/e2e/screenshots/frontend`.
-The importer reads the capture manifest, checks hashes and dimensions, and
-publishes only the web screenshots referenced by site pages. The
-committed subset manifest preserves the producer revision and capture-input
-fingerprint, including captures made before their source changes are committed.
+For another checkout, pass `--source /path/to/caic/e2e/screenshots`.
+The importer checks that each image is valid and publishes only the frontend and
+glasses screenshots that site pages reference.
 `pnpm run screenshots:check` validates published assets without the source repo.
 Native Go Mode captures belong on the Go Mode sites.
 

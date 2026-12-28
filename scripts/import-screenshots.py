@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Import referenced caic screenshots with recoverable publication and WebP validation."""
+"""Import referenced caic frontend and glasses screenshots with recoverable publication and image validation."""
 
 import argparse
 import fcntl
@@ -12,10 +12,10 @@ import time
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
-DEST = ROOT / "public/screenshots/frontend"
+DEST = ROOT / "public/screenshots"
 BACKUP = ROOT / ".screenshots-previous"
 LOCK = ROOT / ".screenshots-import.lock"
-PREFIX = "/screenshots/frontend/"
+PREFIX = "/screenshots/"
 MAX_TEXT_BYTES = 1024 * 1024
 
 
@@ -29,15 +29,13 @@ def read_text(path: Path) -> str:
 
 
 def validate_reference(name: str) -> str:
-    """Reject references that escape a managed desktop or mobile image."""
+    """Accept only frontend/{desktop,mobile}/<name>.webp and glasses/<name>.png."""
     path = PurePosixPath(name)
+    kind = path.parent.as_posix(), path.suffix
     if (
-        path.is_absolute()
-        or ".." in path.parts
-        or len(path.parts) != 2
-        or path.parts[0] not in {"desktop", "mobile"}
-        or path.suffix != ".webp"
+        kind not in {("frontend/desktop", ".webp"), ("frontend/mobile", ".webp"), ("glasses", ".png")}
         or "\\" in name
+        or path.as_posix() != name
     ):
         raise ValueError(f"invalid screenshot path: {name}")
     return name
@@ -47,7 +45,7 @@ def referenced_files() -> set[str]:
     """Use page references as the curated set of screenshots."""
     result: set[str] = set()
     paths = [*ROOT.glob("*.md"), *ROOT.glob("caic/*.md"), *ROOT.glob("md/*.md"), *ROOT.glob("public/*.html")]
-    pattern = re.compile(re.escape(PREFIX) + r'([^\s"<>\)]+\.webp)')
+    pattern = re.compile(re.escape(PREFIX) + r'([^\s"<>\)]+\.(?:webp|png))')
     for path in paths:
         result.update(validate_reference(name) for name in pattern.findall(read_text(path)))
     if not result:
@@ -56,9 +54,13 @@ def referenced_files() -> set[str]:
 
 
 def dimensions(path: Path) -> tuple[int, int]:
-    """Read WebP image geometry from its bounded format header."""
+    """Read PNG or WebP image geometry from its bounded format header."""
     with path.open("rb") as stream:
         header = stream.read(32)
+    if path.suffix == ".png":
+        if len(header) < 24 or header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
+            raise ValueError(f"invalid PNG header: {path.name}")
+        return struct.unpack_from(">II", header, 16)
     if len(header) < 30 or header[:4] != b"RIFF" or header[8:12] != b"WEBP":
         raise ValueError(f"invalid WebP header: {path.name}")
     kind = header[12:16]
@@ -74,14 +76,14 @@ def dimensions(path: Path) -> tuple[int, int]:
 
 
 def validate(directory: Path, files: set[str]) -> None:
-    """Verify that every named image is a real, nonempty WebP inside the directory."""
+    """Verify that every named image is a real, nonempty image inside the directory."""
     resolved = directory.resolve()
     for name in sorted(files):
         validate_reference(name)
         path = directory / name
         if path.is_symlink() or not path.is_file() or path.stat().st_size == 0:
             raise ValueError(f"screenshot missing or symlinked: {name}")
-        if path.resolve().parent.parent != resolved:
+        if not path.resolve().is_relative_to(resolved):
             raise ValueError(f"screenshot resolves outside its directory: {name}")
         width, height = dimensions(path)
         if width <= 0 or height <= 0:
@@ -100,7 +102,7 @@ def directory_files(directory: Path) -> set[str]:
 
 
 def validate_published(directory: Path) -> None:
-    """Verify that a published directory contains only valid WebP images."""
+    """Verify that a published directory contains only valid images."""
     files = directory_files(directory)
     if not files:
         raise ValueError("published screenshot directory is empty")
@@ -123,7 +125,7 @@ def validate_managed_path(path: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="check committed assets without a source checkout")
-    parser.add_argument("--source", type=Path, help="caic frontend screenshot directory (default: sibling checkout)")
+    parser.add_argument("--source", type=Path, help="caic screenshot directory (default: sibling checkout)")
     args = parser.parse_args()
     if args.check and args.source:
         parser.error("--check cannot be combined with --source")
@@ -142,7 +144,7 @@ def main() -> int:
 
 def process_images(check: bool, source: Path | None) -> int:
     started = time.perf_counter()
-    directory = DEST if check else source or ROOT.parent / "caic/e2e/screenshots/frontend"
+    directory = DEST if check else source or ROOT.parent / "caic/e2e/screenshots"
     try:
         validate_managed_path(DEST)
         validate_managed_path(BACKUP)
@@ -172,11 +174,11 @@ def process_images(check: bool, source: Path | None) -> int:
         else:
             DEST.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.TemporaryDirectory(prefix=".screenshots-stage-", dir=ROOT) as temporary:
-                stage = Path(temporary) / "frontend"
+                stage = Path(temporary) / "screenshots"
                 stage.mkdir()
                 for name in sorted(required):
                     target = stage / name
-                    target.parent.mkdir(exist_ok=True)
+                    target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(directory / name, target)
                 validate(stage, required)
                 try:

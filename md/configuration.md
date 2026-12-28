@@ -114,18 +114,20 @@ Caches are included only when the host directory exists; missing directories are
 
 ### Default caches
 
-| Cache name     | Host path                                     | Container path                              |
-| -------------- | --------------------------------------------- | ------------------------------------------- |
-| `bun`          | `~/.bun/install/cache`                        | `/home/user/.bun/install/cache`             |
-| `cargo`        | `~/.cargo/registry`, `~/.cargo/git`           | `/home/user/.cargo/{registry,git}`          |
-| `go-mod`       | `~/go/pkg/mod`                                | `/home/user/go/pkg/mod`                     |
-| `gradle`       | `~/.gradle/caches`, `~/.gradle/wrapper/dists` | `/home/user/.gradle/{caches,wrapper/dists}` |
-| `maven`        | `~/.m2/repository`                            | `/home/user/.m2/repository`                 |
-| `npm`          | `~/.npm`                                      | `/home/user/.npm`                           |
-| `pip`          | `~/.cache/pip`                                | `/home/user/.cache/pip`                     |
-| `pnpm`         | `~/.local/share/pnpm/store`                   | `/home/user/.local/share/pnpm/store`        |
-| `uv`           | `~/.cache/uv`                                 | `/home/user/.cache/uv`                      |
-| `android-keys` | `~/.android` (top-level files only)           | `/home/user/.android`                       |
+md asks `bun`, `go`, `npm`, `pip`, `pnpm`, and `uv` where they keep their cache, so a custom `GOPATH`, `PNPM_HOME`, `.npmrc`, or `UV_CACHE_DIR` applies. The table lists the location md uses when the tool is not installed on the host or does not answer.
+
+| Cache name     | Host path                                                     | Container path                              |
+| -------------- | ------------------------------------------------------------- | ------------------------------------------- |
+| `bun`          | `~/.bun/install/cache`                                        | `/home/user/.bun/install/cache`             |
+| `cargo`        | `~/.cargo/registry`, `~/.cargo/git`                           | `/home/user/.cargo/{registry,git}`          |
+| `go-mod`       | `~/go/pkg/mod`                                                | `/home/user/go/pkg/mod`                     |
+| `gradle`       | `~/.gradle/caches`, `~/.gradle/wrapper/dists`                 | `/home/user/.gradle/{caches,wrapper/dists}` |
+| `maven`        | `~/.m2/repository`                                            | `/home/user/.m2/repository`                 |
+| `npm`          | `~/.npm`                                                      | `/home/user/.npm`                           |
+| `pip`          | `~/.cache/pip`                                                | `/home/user/.cache/pip`                     |
+| `pnpm`         | `~/.local/share/pnpm/store`; on macOS, `~/Library/pnpm/store` | `/home/user/.local/share/pnpm/store`        |
+| `uv`           | `~/.cache/uv`                                                 | `/home/user/.cache/uv`                      |
+| `android-keys` | `~/.android` (top-level files only)                           | `/home/user/.android`                       |
 
 ```bash
 md start -no-cache go-mod -no-cache cargo   # skip specific caches

@@ -25,6 +25,17 @@ Commands that find a container from your repository and branch search Docker and
 
 Docker Desktop alternatives haven't been tested. Please let us know if you run into issues.
 
+### KVM with rootless Podman
+
+Rootless Podman can pass `/dev/kvm` to a container that then has no permission to open it, and md prints a warning. The container works without KVM acceleration. To enable it, give the host account that runs md direct access to the device:
+
+```bash
+sudo apt install acl   # Debian or Ubuntu, when setfacl is missing
+sudo setfacl -m "u:$(id -u):rw" /dev/kvm
+```
+
+Run the command again if a reboot or a device change removes the permission. A rootful runtime does not need it.
+
 ## Install
 
 ```bash

@@ -44,6 +44,22 @@ caic imports `PATH`, `SSH_AUTH_SOCK`, and other exported values from your intera
 
 On macOS, the launchd agent sets no working directory, so do not rely on the relative default `root = "."`. Set `[core] root` to an absolute repository parent directory.
 
+### Upgrade from v0.16.1 or earlier
+
+The release after v0.16.1 moves the HTTP API and the MCP endpoint to v2. Before you upgrade:
+
+1. If you want a way back, copy `~/.config/caic/`. On its first start, caic rewrites `users.json`, the sessions file, and `preferences.json` in a format that v0.16.0 and earlier cannot read.
+2. Upgrade a [standalone voice gateway](./voice#upgrading-voice-clients) first.
+
+After you upgrade:
+
+1. Reload each open browser tab.
+2. Update the Go Mode app on your phone.
+3. Change the URL of each MCP client and [sign in again](./mcp#reconnect-after-the-endpoint-moved).
+4. Move your own scripts to the [v2 API](./api).
+
+If a reverse proxy allowlists caic paths, allow `/api/caic/v2/` and `/api/devicelogin/v1/`.
+
 ### Upgrade Linux amd64 from v0.5.6 through v0.8.1
 
 On Linux amd64, caic v0.5.6 through v0.8.1 look for a release archive that newer releases no longer publish, so automatic updates fail. Rerun the install command above to upgrade directly. Alternatively, install [v0.16.0](https://github.com/caic-xyz/caic/releases/tag/v0.16.0) manually; automatic updates resume from there.

@@ -36,7 +36,7 @@ google-chrome (amd64), chromium (arm64 fallback), chrome-devtools-mcp
 
 ## Build tools
 
-build-essential, cmake, ninja-build, ccache, make, gcc, g++, arm-linux-gnueabi-gcc, gettext (`msgfmt`), gradle, golangci-lint, actionlint, shellcheck, shfmt, libsodium-dev, protobuf-compiler, cargo-binstall, pylint, ruff, uv, asciinema
+build-essential, cmake, ninja-build, ccache, make, gcc, g++, clang, `llvm-lipo`, arm-linux-gnueabi-gcc, gettext (`msgfmt`), gradle, golangci-lint, actionlint, shellcheck, shfmt, libsodium-dev, protobuf-compiler, cargo-binstall, pylint, ruff, uv, asciinema
 
 ## AI coding agents
 
@@ -64,7 +64,7 @@ qemu-kvm, libvirt-clients, libguestfs-tools (`guestfish`, `guestmount`, `virt-in
 
 ## Android
 
-android-sdk, gradle, adb, sdkmanager
+android-sdk, `android` (Android CLI), gradle, adb, sdkmanager (deprecated)
 
 ## Database
 

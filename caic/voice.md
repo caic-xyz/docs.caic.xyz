@@ -21,9 +21,40 @@ Voice numbers active tasks before settled tasks. Check the visible list when a n
 
 ## Tasks on glasses
 
-With glasses connected to a [Go Mode](https://docs.gomode.dev/guide/voice) client, ask to see your tasks. The glasses show the first eight tasks in list order, each with its number and title. Glasses that draw images, such as Halo, show a card with a status dot per task: amber when it waits for you, green while it works, red when it failed, and gray when it stopped. Other glasses, such as Even G2, show one line of text per task. The assistant does not read the list aloud.
+With glasses connected to a [Go Mode](https://docs.gomode.dev/guide/voice) client, ask to see your tasks. The glasses show one page of the list, with the number, state, and title of each task. The assistant does not read the list aloud.
+
+<figure class="docs-figure docs-figure--glasses">
+  <img src="/screenshots/glasses/g2-faceclaw-list.png" alt="Task list on Even G2 glasses with a shape for each task's state: a dot, a ring, a cross, or a dash" width="640" height="480" loading="lazy" decoding="async" />
+  <img src="/screenshots/glasses/halo-list.png" alt="The first six tasks on Halo glasses with the same shapes in color" width="256" height="256" loading="lazy" decoding="async" />
+  <figcaption>The task list on Even G2 with Faceclaw firmware and on Brilliant Labs Halo.</figcaption>
+</figure>
+
+A shape marks the state of each task:
+
+| Shape | State                                  | Color on Halo |
+| ----- | -------------------------------------- | ------------- |
+| Dot   | It waits for you                       | Amber         |
+| Ring  | It works                               | Green         |
+| Cross | It failed, crashed, or is out of quota | Red           |
+| Dash  | It stopped or is purged                | Gray          |
+
+Even G2 shows the marks in one color, brightest when a task needs you or failed. With its stock firmware, Even G2 draws text only and names the state instead. A page holds as many tasks as fit: 6 on Halo, 10 on Even G2 with its stock firmware.
 
 Use the glasses' yes and no gestures to move to the next and previous page of tasks. On image cards, swipes also page. On text cards, swipes scroll lines within the page. The available gestures depend on the glasses and their firmware, and paging needs a Go Mode client with glasses input support. If the task list changes while you page, ask to see the tasks again.
+
+### Status of one task
+
+Ask for the status of a task to see its overview: its state and the time in it, repository and branch, changed lines, pull request and CI, work time and cost. The latest error, question, result, or message follows.
+
+<figure class="docs-figure docs-figure--glasses">
+  <img src="/screenshots/glasses/g2-faceclaw-status.png" alt="Status of a task on Even G2 glasses: asking for 3 minutes, 120 lines added, a failed CI run, and the agent's question" width="640" height="480" loading="lazy" decoding="async" />
+  <img src="/screenshots/glasses/halo-status.png" alt="The same task's state, branch, and question on Halo glasses" width="256" height="256" loading="lazy" decoding="async" />
+  <figcaption>Read an agent's question without taking out your phone.</figcaption>
+</figure>
+
+### Task counts beside the clock
+
+During voice, glasses that draw images show two counts beside their clock: how many tasks wait for you, after a dot, and how many work, after a ring. Even G2 with its stock firmware shows none. A count of zero is hidden. Halo has room for one count and shows the tasks that wait for you, or the tasks that work when none wait. The counts update as your tasks change.
 
 ## Embedded gateway
 
@@ -65,11 +96,14 @@ Change `token_mode` to `"scoped"` and set `signing_private_key_pem = "voice-sign
 
 ## Upgrading voice clients
 
-The embedded gateway serves voice gateway v2 only. Update clients that still use `/api/voicegateway/v1` to v2 before you upgrade caic.
+The web app and the embedded gateway use voice gateway v3, under `/api/voicegateway/v3/voice/`. caic serves no v2 route.
+
+- **Go Mode on Android:** update the app with caic. Voice does not start in version v0.7.1 or earlier.
+- **Standalone gateway:** upgrade it to the first Go Mode release after v0.7.1, or later, before you upgrade caic. Earlier gateways serve only v2, and voice fails to connect to them.
+- **Your own clients:** move them to the v3 SDK. [Go Mode voice](https://docs.gomode.dev/guide/voice) lists the changes.
+- **Your own `voice-choices.toml`:** it replaces the defaults, so copy the entries you want from the new [default choices](https://github.com/gomodedev/gomode/blob/main/voicegateway/voice-choices.toml), such as `gpt-live`, `moss-live`, or `qwen-audio-live`.
 
 The gateway accepts only I-JSON: send voice messages in valid UTF-8 with unique object keys. It sends empty tool-call arguments as `{}`. caic's OAuth endpoints also require valid UTF-8 parameters and return `invalid_request` otherwise.
-
-If you use browser voice with `mode = "external"` and the gateway is on a different origin from caic, upgrade the standalone gateway to Go Mode [v0.7.0](https://github.com/gomodedev/gomode/releases/tag/v0.7.0) or later before you upgrade caic. Earlier gateways, such as v0.6.0, do not allow the `X-Request-ID` and `Idempotency-Key` headers in CORS preflights, so the browser blocks voice requests.
 
 ## Network access
 

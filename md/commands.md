@@ -55,15 +55,15 @@ Commands that expose flags also accept `-v` and `--verbose` after the command.
 | `md stop`                         | Stop the container (preserves filesystem for later revival)                    |
 | `md start` (on stopped container) | Revive a stopped container (re-queries SSH port, restores SSH config)          |
 | `md purge [container]`            | Stop and permanently remove the container                                      |
-| `md purge -force`                 | Purge even when an unmapped repository in the container has work at risk       |
+| `md purge -f`                     | Purge even when the container holds unmapped repositories                      |
 
 Re-running `md start` from a repo whose container is stopped or exited is the supported way to revive it. md prints `Reviving stopped container` and reuses the existing container with a fresh SSH port. It preserves the container's branches and integration points instead of resetting them from the host. If the container is already running, `md start` returns an error and tells you to `ssh` in instead.
 
 ## Purge
 
-`md purge` deletes the container and its checkouts. md synchronizes only mapped repositories, so a repository that an agent cloned directly under `~/src` in the container is lost with it. Before it purges a running container, md lists those unmapped repositories. It refuses when one has uncommitted or untracked changes, commits on no remote-tracking ref, or stash entries, and names each one with the work at risk.
+`md purge` deletes the container and its checkouts. md synchronizes only mapped repositories, so a repository that an agent cloned directly under `~/src` in the container is lost with it. Before it purges a running container, md lists those unmapped repositories. It refuses when it finds one, also when that repository has no work at risk, and names each one with its uncommitted changes, unpushed commits, and stash entries.
 
-To keep that work, push the clone to its remote from inside the container, or copy it to the host with `scp -r md-<repo>-<branch>:src/<clone> .`. Then run `md purge` again. Pass `-force` to purge and discard it.
+To keep that work, run the `md pull` command that the refusal prints from a host checkout of the same repository. See [Pull a repository an agent cloned](#pull-a-repository-an-agent-cloned). You can also push the clone to its remote from inside the container. Then pass `-f` to purge.
 
 A stopped container, or a container whose scan fails, is purged without the check. Start a stopped container first when you want md to check it.
 
@@ -169,6 +169,7 @@ The sync commands accept `-b/--branch <name>` and `-r/--repo <path>` to select a
 | `pull`  | `-n, --no-describe` | Use a fixed commit message instead of an AI-generated description                           |
 | `pull`  | `--tokens <count>`  | Set the model context window used for AI commit descriptions                                |
 | `pull`  | `-no-verify`        | Skip the repository's `pre-commit` and `commit-msg` hooks when committing container changes |
+| `pull`  | `-unmapped <name>`  | Pull the repository that an agent cloned as `~/src/<name>`                                  |
 | `push`  | `--all`             | Operate on all repositories in the container                                                |
 
 `md pull` fast-forwards when the host branch is behind the container. It rebases host-only commits when both sides advanced. When the container rewrote history, it resets a host branch that has not advanced or rebases host-only commits onto the rewritten history. These operations can rewrite host commit IDs. During a reset, an untracked host file is overwritten if the container now tracks the same path. md refuses to begin if the host has tracked changes or a rebase in progress. Before integrating, `md pull` commits the container's pending changes in the repository checkout, so the repository's own `pre-commit` and `commit-msg` hooks run. Pass `-no-verify` to skip both hooks.
@@ -178,6 +179,19 @@ If integration conflicts, md leaves the rebase unresolved for you to inspect. Th
 `md push` refuses to start when the checked-out host branch is a mapped branch with uncommitted tracked changes. It then commits Git-visible container changes and checks whether the reset would lose container history. When the checked-out commit and every mapped container branch are already contained in the incoming host branches, no backup is needed and md prints none. Otherwise md creates backup branches inside the container: `backup-<timestamp>` at the checked-out commit and `backup-<timestamp>-<n>-<sanitized-branch>` for each mapped branch. Characters such as `/` become `-` in the sanitized branch name. md prints each backup branch it creates. To recover, enter the container, run `git branch --list 'backup-*'`, and check out or reset to the backup you need. md has no separate restore command.
 
 md then resets the mapped container branches to the host branches. Ignored untracked files in the container are not part of the backup and can be overwritten when the host tracks the same path.
+
+### Pull a repository an agent cloned
+
+An agent can clone a repository under `~/src` that you did not map when you started the container. Run `md pull` in a host checkout of that repository to bring its work to the host:
+
+```bash
+cd ~/src/project
+md pull                                      # finds the clone ~/src/project in a running container
+md pull md-app-feature                       # names the container when several hold the clone
+md pull -unmapped project-fork md-app-feature # names a clone with another directory name
+```
+
+When no container maps the checkout, md looks for the clone in every running container. It commits the clone's pending changes, then fetches each of its branches into your checkout as `<container>/<branch>`, and a detached HEAD as `<container>/detached`. md creates or fast-forwards these branches and never rewrites one. Your own branches do not move, so merge or cherry-pick what you want to keep. `-all` does not work with a container name or `-unmapped`.
 
 ### Submodules
 
@@ -399,7 +413,7 @@ By default `md build-image` targets your host architecture. Pass `--platform lin
 
 ### `md prune`
 
-Removes unused `md-specialized-*` and `md-fork-*` images no longer referenced by any container. Without `--runtime`, it checks each installed supported runtime and cleans each runtime's build cache. Pass `--runtime docker` or `--runtime podman` before `prune` to operate on only that runtime.
+Removes unused `md-specialized-*` and `md-fork-*` images and outdated copies of the `md-root` and `md-user` images that no container uses. It keeps images created in the last 15 minutes. A build also removes the images it replaced, unless something still uses them. Without `--runtime`, it checks each installed supported runtime and cleans each runtime's build cache. Pass `--runtime docker` or `--runtime podman` before `prune` to operate on only that runtime.
 
 ## Cache flags
 
@@ -415,18 +429,20 @@ For custom caches, append `:ro` to make the copied directory read-only inside th
 
 ### Well-known caches
 
-| Cache name     | Host path                                     | Description                           |
-| -------------- | --------------------------------------------- | ------------------------------------- |
-| `bun`          | `~/.bun/install/cache`                        | Bun package manager                   |
-| `cargo`        | `~/.cargo/registry`, `~/.cargo/git`           | Rust cargo registry and git checkouts |
-| `go-mod`       | `~/go/pkg/mod`                                | Go module cache                       |
-| `gradle`       | `~/.gradle/caches`, `~/.gradle/wrapper/dists` | Gradle caches and wrapper             |
-| `maven`        | `~/.m2/repository`                            | Maven repository                      |
-| `npm`          | `~/.npm`                                      | npm cache                             |
-| `pip`          | `~/.cache/pip`                                | Python pip cache                      |
-| `pnpm`         | `~/.local/share/pnpm/store`                   | pnpm store                            |
-| `uv`           | `~/.cache/uv`                                 | UV Python package manager             |
-| `android-keys` | `~/.android` (shallow)                        | Android debug keystore and ADB keys   |
+md asks `bun`, `go`, `npm`, `pip`, `pnpm`, and `uv` where they keep their cache. The table lists the location md uses when the tool is not installed on the host or does not answer.
+
+| Cache name     | Host path                                                     | Description                           |
+| -------------- | ------------------------------------------------------------- | ------------------------------------- |
+| `bun`          | `~/.bun/install/cache`                                        | Bun package manager                   |
+| `cargo`        | `~/.cargo/registry`, `~/.cargo/git`                           | Rust cargo registry and git checkouts |
+| `go-mod`       | `~/go/pkg/mod`                                                | Go module cache                       |
+| `gradle`       | `~/.gradle/caches`, `~/.gradle/wrapper/dists`                 | Gradle caches and wrapper             |
+| `maven`        | `~/.m2/repository`                                            | Maven repository                      |
+| `npm`          | `~/.npm`                                                      | npm cache                             |
+| `pip`          | `~/.cache/pip`                                                | Python pip cache                      |
+| `pnpm`         | `~/.local/share/pnpm/store`; on macOS, `~/Library/pnpm/store` | pnpm store                            |
+| `uv`           | `~/.cache/uv`                                                 | UV Python package manager             |
+| `android-keys` | `~/.android` (shallow)                                        | Android debug keystore and ADB keys   |
 
 ## Remote GUI (VNC)
 
