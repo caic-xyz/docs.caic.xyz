@@ -44,7 +44,7 @@ When an agent presents a plan, review it before continuing.
 
 ### Follow subagents
 
-When an agent delegates work, the conversation keeps one row per subagent run with its status, model, and time. Select a row to open that subagent beside the conversation, with its prompt, live transcript, and result. A subagent that the agent resumes stays one conversation with a turn for each run.
+When an agent delegates work, the conversation keeps one row per subagent run with its status, model, and time. Select a row to open that subagent beside the conversation, with its prompt, live transcript, and result. A subagent that the agent resumes stays one conversation with a turn for each run. The line above the transcript shows the subagent's model, effort, and the context its latest API call used, each when the harness reports it.
 
 <figure class="docs-figure">
   <ThemedScreenshot light="/screenshots/frontend/desktop/task-subagent-light.webp" dark="/screenshots/frontend/desktop/task-subagent-dark.webp" alt="A subagent's two turns open beside the conversation that delegated the work, which lists five subagent runs with their models and times, two of them still running" :width="1280" :height="800" mobile-light="/screenshots/frontend/mobile/task-subagent-light.webp" mobile-dark="/screenshots/frontend/mobile/task-subagent-dark.webp" :mobile-width="390" :mobile-height="844" />
