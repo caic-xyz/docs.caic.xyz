@@ -2,7 +2,6 @@
 
 Generated from first-line comments by `scripts/update_agents_file_index.py`. Do not edit below the heading.
 
-- `.github/workflows/ci.yml`: CI workflow: format, lint, and build the documentation site.
 - `.vitepress/config.ts`: caic and md documentation navigation, search, canonical URLs, and static publishing.
 - `.vitepress/theme/index.ts`: Documentation theme with an on-demand terminal recording component.
 - `.vitepress/theme/style.css`: caic docs brand, responsive product figures, and on-demand terminal recordings.
@@ -33,7 +32,7 @@ Generated from first-line comments by `scripts/update_agents_file_index.py`. Do 
 - `md/preinstalled-tools.md`: preinstalled tools inventory: languages, editors, debuggers, browsers, AI agents, package managers
 - `md/security.md`: security model: SSH isolation, Linux capabilities, sudo access, credential isolation, network restrictions, Tailscale
 - `md/tailscale.md`: Tailscale networking inside containers: SSH over tailnet, VNC, HTTPS, ACL policy, ephemeral nodes
-- `pnpm-workspace.yaml`: pnpm allowed build scripts.
+- `pnpm-workspace.yaml`: pnpm workspace configuration.
 - `pyproject.toml`: Ruff configuration for repository Python scripts.
 - `scripts/check-staged.sh`: Checks that the staged snapshot has a current AGENTS_INDEX.md.
 - `scripts/import-screenshots.py`: Import referenced caic frontend and glasses screenshots with recoverable publication and image validation.

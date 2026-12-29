@@ -144,11 +144,11 @@ Keep the palette in `.vitepress/theme/style.css` equal to the Brand table in cai
 
 ## VitePress patch
 
-`patches/vitepress@1.6.4.patch`, applied through `patchedDependencies` in `pnpm-workspace.yaml`, makes local search return focus to the Search button when Escape closes it. Without it, focus falls to the page body and keyboard users lose their place. No browser test covers it yet; check it by hand after a VitePress upgrade. VitePress 1.6.4 and 2.0.0-alpha.21 still lack the fix. When VitePress changes version, keep the patch only if the new `VPLocalSearchBox.vue` still omits `setReturnFocus`, and regenerate it with `pnpm patch vitepress`.
+`patches/vitepress@1.6.4.patch`, applied through `patchedDependencies` in `pnpm-workspace.yaml`, makes local search return focus to the Search button when Escape closes it. Without it, focus falls to the page body and keyboard users lose their place. Check it by hand after a VitePress upgrade. VitePress 1.6.4 and 2.0.0-alpha.21 still lack the fix. When VitePress changes version, keep the patch only if the new `VPLocalSearchBox.vue` still omits `setReturnFocus`, and regenerate it with `pnpm patch vitepress`.
 
 ## Formatting
 
-Run `pnpm run fix`, then `pnpm run verify`. `pnpm run fix` applies Prettier, ruff, shfmt, and refreshes
+Run `pnpm run fix`, then `pnpm run verify`. This site serves only static files, so it needs no tests and no CI. Add both if it gains Worker code. `pnpm run fix` applies Prettier, ruff, shfmt, and refreshes
 AGENTS_INDEX.md; `pnpm run verify` is the read-only gate (formatting, ruff, binaries, file index).
 `.editorconfig` is the source of truth for indentation and width; Prettier has no separate config.
 

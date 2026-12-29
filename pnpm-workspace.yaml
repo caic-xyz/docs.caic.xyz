@@ -1,10 +1,14 @@
-# pnpm allowed build scripts.
+# pnpm workspace configuration.
 allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
 minimumReleaseAge: 11520
 minimumReleaseAgeIgnoreMissingTime: false
-minimumReleaseAgeStrict: true
 patchedDependencies:
   vitepress@1.6.4: patches/vitepress@1.6.4.patch
+engineStrict: true
+# Save exact versions, so that only a deliberate update changes one.
+savePrefix: ""
+# Fail on stale dependencies instead of installing them implicitly.
+verifyDepsBeforeRun: error
