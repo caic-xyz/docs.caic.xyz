@@ -106,7 +106,7 @@ export default defineConfig({
     editLink: { pattern: "https://github.com/caic-xyz/docs.caic.xyz/edit/main/:path", text: "Improve this page" },
     footer: { message: "Your agents. Your machine.", copyright: "caic and md · Apache 2.0" },
   },
-  srcExclude: ["**/AGENTS.md", "**/CLAUDE.md", "**/README.md"],
+  srcExclude: ["**/AGENTS.md", "**/AGENTS_INDEX.md", "**/CLAUDE.md", "**/README.md"],
   vite: {
     logLevel: "warn",
     plugins: [llmstxt({ title: "caic docs", description: "User documentation for caic and md." })],

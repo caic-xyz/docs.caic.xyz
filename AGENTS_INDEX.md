@@ -1,0 +1,44 @@
+# File index
+
+Generated from first-line comments by `scripts/update_agents_file_index.py`. Do not edit below the heading.
+
+- `.github/workflows/ci.yml`: CI workflow: format, lint, and build the documentation site.
+- `.vitepress/config.ts`: caic and md documentation navigation, search, canonical URLs, and static publishing.
+- `.vitepress/theme/index.ts`: Documentation theme with an on-demand terminal recording component.
+- `.vitepress/theme/style.css`: caic docs brand, responsive product figures, and on-demand terminal recordings.
+- `AGENTS.md`: AGENTS.md — Documentation generation guide
+- `README.md`: docs.caic.xyz
+- `caic/android.md`: Go Mode on Android
+- `caic/api.md`: HTTP API
+- `caic/architecture.md`: Architecture
+- `caic/configuration.md`: Configuration
+- `caic/design.md`: Design
+- `caic/github.md`: GitHub Integration
+- `caic/gitlab.md`: GitLab Integration
+- `caic/index.md`: caic
+- `caic/installation.md`: Installation
+- `caic/mcp.md`: MCP Server
+- `caic/recovery.md`: Recovery and handoffs
+- `caic/security.md`: Security
+- `caic/tasks.md`: Task workflow
+- `caic/voice.md`: Voice
+- `index.md`: caic and md: user guides for parallel coding agents and isolated containers.
+- `md/architecture.md`: md image hierarchy, build pipeline, container lifecycle, submodule handling, startup flow
+- `md/commands.md`: CLI reference: start, run, fork, purge, pull, push, diff, build-image, prune, cache flags, VNC
+- `md/configuration.md`: environment variables, agent config mounts, build cache injection, cache names and paths
+- `md/design.md`: design rationale: why generated Dockerfile, rebuild triggers, cache injection, env injection, agent mounts
+- `md/harnesses.md`: AI coding agent harnesses: Claude Code, Codex, DeepSeek Harness, Pi, Qwen, Kilo, OpenCode, Goose, Kimi, Amp, Antigravity
+- `md/index.md`: branch-locked containers for AI coding agents
+- `md/installation.md`: prerequisites, curl install, from source, platform notes, verification, upgrade, uninstall
+- `md/preinstalled-tools.md`: preinstalled tools inventory: languages, editors, debuggers, browsers, AI agents, package managers
+- `md/security.md`: security model: SSH isolation, Linux capabilities, sudo access, credential isolation, network restrictions, Tailscale
+- `md/tailscale.md`: Tailscale networking inside containers: SSH over tailnet, VNC, HTTPS, ACL policy, ephemeral nodes
+- `pnpm-workspace.yaml`: pnpm allowed build scripts.
+- `pyproject.toml`: Ruff configuration for repository Python scripts.
+- `scripts/check-staged.sh`: Checks that the staged snapshot has a current AGENTS_INDEX.md.
+- `scripts/import-screenshots.py`: Import referenced caic frontend and glasses screenshots with recoverable publication and image validation.
+- `scripts/install-git-hooks.sh`: Configures this checkout to run the repository's versioned Git hooks.
+- `scripts/install-tools.mjs`: Installs the check tools pinned in package.json's tools field, leaving matching tools alone.
+- `scripts/lint_binaries.py`: Lint git-tracked files for unexpected binary data and executable files.
+- `scripts/record-demo.py`: Record a quick-start asciinema demo for md.
+- `scripts/update_agents_file_index.py`: AGENTS_INDEX.md generation, first-line topic validation
