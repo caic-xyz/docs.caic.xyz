@@ -99,7 +99,7 @@ Change `token_mode` to `"scoped"` and set `signing_private_key_pem = "voice-sign
 The web app and the embedded gateway use voice gateway v3, under `/api/voicegateway/v3/voice/`. caic serves no v2 route.
 
 - **Go Mode on Android:** update the app with caic. Voice does not start in version v0.7.1 or earlier.
-- **Standalone gateway:** upgrade it to the first Go Mode release after v0.7.1, or later, before you upgrade caic. Earlier gateways serve only v2, and voice fails to connect to them.
+- **Standalone gateway:** upgrade it to Go Mode v0.8.0 or later before you upgrade caic. Earlier gateways serve only v2, and voice fails to connect to them.
 - **Your own clients:** move them to the v3 SDK. [Go Mode voice](https://docs.gomode.dev/guide/voice) lists the changes.
 - **Your own `voice-choices.toml`:** it replaces the defaults, so copy the entries you want from the new [default choices](https://github.com/gomodedev/gomode/blob/main/voicegateway/voice-choices.toml), such as `gpt-live`, `moss-live`, or `qwen-audio-live`.
 

@@ -46,7 +46,7 @@ On macOS, the launchd agent sets no working directory, so do not rely on the rel
 
 ### Upgrade from v0.16.1 or earlier
 
-The release after v0.16.1 moves the HTTP API and the MCP endpoint to v2. Before you upgrade:
+caic v0.17.0 moves the HTTP API and the MCP endpoint to v2. Before you upgrade:
 
 1. If you want a way back, copy `~/.config/caic/`. On its first start, caic rewrites `users.json`, the sessions file, and `preferences.json` in a format that v0.16.0 and earlier cannot read.
 2. Upgrade a [standalone voice gateway](./voice#upgrading-voice-clients) first.

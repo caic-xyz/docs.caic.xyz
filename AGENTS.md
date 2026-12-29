@@ -62,7 +62,7 @@ The docs were last reconciled against these upstream commits. When updating, rev
 
 | Repo | Tag | Commit | Date |
 |---|---|---|---|
-| caic | checkout | `3a9477b22c409613b94c850c9a382fe85f38774a` | 2026-12-28 |
+| caic | v0.17.0 | `4c3e33413f9a6622da1829dcfebccf4029e1ec4e` | 2026-12-28 |
 | md | v0.23.0 | `9cf98b5158d3cf048c69cb04d0679c5fa4787498` | 2026-12-28 |
 
 Screenshots in `public/screenshots/frontend` are captured from the caic commit in the table. When you update that commit, refresh the screenshots with `pnpm run screenshots:import` before committing.
