@@ -16,19 +16,13 @@ export default defineConfig({
     ["meta", { property: "og:image", content: `${origin}/screenshots/frontend/desktop/overview-light.webp` }],
     ["meta", { name: "twitter:card", content: "summary_large_image" }],
   ],
-  transformHead({ pageData }) {
+  transformHead({ pageData, description }) {
     const path = pageData.relativePath.replace(/(?:index)?\.md$/, "");
     return [
       ["link", { rel: "canonical", href: `${origin}/${path}` }],
       ["meta", { property: "og:url", content: `${origin}/${path}` }],
       ["meta", { property: "og:title", content: `${pageData.title || "caic and md"} | caic docs` }],
-      [
-        "meta",
-        {
-          property: "og:description",
-          content: pageData.description || "Run, review, and recover parallel coding tasks with caic and md.",
-        },
-      ],
+      ["meta", { property: "og:description", content: description }],
     ];
   },
   themeConfig: {
@@ -104,7 +98,7 @@ export default defineConfig({
     socialLinks: [{ icon: "github", link: "https://github.com/caic-xyz" }],
     search: { provider: "local" },
     editLink: { pattern: "https://github.com/caic-xyz/docs.caic.xyz/edit/main/:path", text: "Improve this page" },
-    footer: { message: "Your agents. Your machine.", copyright: "caic and md · Apache 2.0" },
+    footer: { message: "Your agents. Your machine.", copyright: "caic · AGPL-3.0, md · Apache 2.0" },
   },
   srcExclude: ["**/AGENTS.md", "**/AGENTS_INDEX.md", "**/CLAUDE.md", "**/README.md"],
   vite: {

@@ -1,6 +1,6 @@
 ---
 # GitHub Integration
-description: Connect caic to GitHub with a token, OAuth, or a GitHub App so coding agents open pull requests, watch CI, and answer issues and comments.
+description: Connect caic to GitHub with a token, OAuth, or a GitHub App. It opens pull requests, reports CI results to the agent, and starts tasks from issues.
 ---
 
 # GitHub Integration

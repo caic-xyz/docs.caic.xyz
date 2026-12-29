@@ -1,6 +1,6 @@
 ---
 # GitLab Integration
-description: Connect caic to GitLab.com with a token or OAuth so coding agents open merge requests and react when a CI pipeline passes or fails.
+description: Connect caic to GitLab.com with a token or OAuth. It opens merge requests for coding agent tasks and tells the agent when a CI pipeline passes or fails.
 ---
 
 # GitLab Integration
