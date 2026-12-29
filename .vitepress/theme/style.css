@@ -3,6 +3,7 @@
   color-scheme: light;
   --caic-c-focus: #92510d;
   --capture-shadow: 0 0.5rem 1.75rem rgb(16 24 40 / 0.2);
+  --capture-border: var(--vp-c-divider);
   --vp-c-bg: #f4f7fb;
   --vp-c-bg-alt: #edf2f7;
   --vp-c-bg-elv: #dbe5f0;
@@ -16,13 +17,12 @@
   --vp-c-brand-soft: color-mix(in srgb, var(--vp-c-brand-1) 12%, transparent);
   --vp-font-family-base: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --vp-home-hero-name-color: var(--vp-c-text-1);
-  --vp-home-hero-image-background-image: none;
-  --vp-home-hero-image-filter: none;
 }
 .dark {
   color-scheme: dark;
   --caic-c-focus: #ffd28e;
   --capture-shadow: 0 0.5rem 1.75rem rgb(0 0 0 / 0.55);
+  --capture-border: #718294;
   --vp-c-text-1: #eef5fc;
   --vp-c-text-2: #bdc7d2;
   --vp-c-divider: #434f5d;
@@ -62,7 +62,7 @@
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--vp-c-divider);
+  border: 1px solid var(--capture-border);
   border-radius: 8px;
 }
 .docs-screenshot-link {
@@ -77,11 +77,8 @@
 .docs-screenshot-link:hover .docs-screenshot {
   opacity: 0.92;
 }
-.docs-figure--phone,
-.docs-screenshot--phone {
-  width: min(100%, 24rem);
-}
 .docs-figure--phone {
+  width: min(100%, 24rem);
   margin-inline: auto;
 }
 .docs-figure--glasses {
@@ -94,7 +91,7 @@
   box-shadow: var(--capture-shadow);
   width: 100%;
   height: auto;
-  border: 1px solid var(--vp-c-divider);
+  border: 1px solid var(--capture-border);
   border-radius: 8px;
 }
 .docs-figure--glasses figcaption {
