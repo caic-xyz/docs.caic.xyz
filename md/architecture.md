@@ -1,5 +1,6 @@
 ---
 # md image hierarchy, build pipeline, container lifecycle, submodule handling, startup flow
+description: How md layers its container images, builds the host-specific layer, connects over SSH, and handles forks, Git submodules, and shallow clones.
 ---
 
 # Architecture

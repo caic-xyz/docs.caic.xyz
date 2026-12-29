@@ -1,5 +1,6 @@
 ---
 # Tailscale networking inside containers: SSH over tailnet, VNC, HTTPS, ACL policy, ephemeral nodes
+description: Reach an md development container from any device on your tailnet over SSH and HTTPS, with an ephemeral Tailscale node and ACL tags.
 ---
 
 # Tailscale

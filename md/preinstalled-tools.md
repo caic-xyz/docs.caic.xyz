@@ -1,5 +1,6 @@
 ---
 # preinstalled tools inventory: languages, editors, debuggers, browsers, AI agents, package managers
+description: Languages, compilers, editors, browsers, debuggers, package managers, and AI coding agents that ship in every md development container.
 ---
 
 # Preinstalled Tools

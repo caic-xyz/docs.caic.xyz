@@ -1,5 +1,6 @@
 ---
 # AI coding agent harnesses: Claude Code, Codex, DeepSeek Harness, Pi, Qwen, Kilo, OpenCode, Goose, Kimi, Amp, Antigravity
+description: Run Claude Code, Codex, Pi, Qwen, Kilo, OpenCode, Goose, Kimi, Amp, and other coding agents in md containers with shared AGENTS.md and skills.
 ---
 
 # Harnesses

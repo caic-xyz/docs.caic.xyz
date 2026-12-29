@@ -90,7 +90,7 @@ When writing user-facing pages, reference static resources (config templates, Do
 
 ### Frontmatter
 
-The home page uses `layout: home`. Other pages can use metadata frontmatter for a description or file-index purpose comment.
+The home page uses `layout: home`. Each other page starts with a `# purpose` comment for the file index and a `description` for search results: one unique sentence or two, at most 160 characters.
 
 ### Headings
 

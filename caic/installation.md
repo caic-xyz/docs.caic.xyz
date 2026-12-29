@@ -1,3 +1,8 @@
+---
+# Installation
+description: Install caic on Linux, macOS, or Windows with WSL2, using Docker or Podman, to run coding agents in parallel containers.
+---
+
 # Installation
 
 ## Prerequisites

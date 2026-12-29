@@ -1,5 +1,6 @@
 ---
 # design rationale: why generated Dockerfile, rebuild triggers, cache injection, env injection, agent mounts
+description: Why md generates its Dockerfile, when it rebuilds an image, and how it injects build caches, environment variables, and agent settings.
 ---
 
 # Design

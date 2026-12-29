@@ -1,3 +1,8 @@
+---
+# Configuration
+description: Configure caic with config.toml, CLI flags, and environment variables, then expose it over HTTPS with Tailscale or Caddy.
+---
+
 # Configuration
 
 All configuration is in a single TOML file at `~/.config/caic/config.toml`. See [`contrib/config.toml`](https://github.com/caic-xyz/caic/blob/main/contrib/config.toml) for a documented template.

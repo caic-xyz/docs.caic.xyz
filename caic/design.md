@@ -1,3 +1,8 @@
+---
+# Design
+description: Why caic gives every coding agent its own container and repository copy, keeps sessions across restarts, and ships as a single binary.
+---
+
 # Design
 
 This page explains the user-visible choices behind caic and how they affect everyday use.

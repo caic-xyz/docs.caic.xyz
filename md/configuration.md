@@ -1,5 +1,6 @@
 ---
 # environment variables, agent config mounts, build cache injection, cache names and paths
+description: Configure md containers with environment variables, agent settings mounts, self-hosted models, GitHub access, and build caches shared from the host.
 ---
 
 # Configuration

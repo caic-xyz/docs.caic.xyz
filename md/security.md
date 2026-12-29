@@ -1,5 +1,6 @@
 ---
 # security model: SSH isolation, Linux capabilities, sudo access, credential isolation, network restrictions, Tailscale
+description: "What an md container isolates from your host: SSH and VNC ports, Linux capabilities, sudo, credentials, and files, and how to restrict its network."
 ---
 
 # Security

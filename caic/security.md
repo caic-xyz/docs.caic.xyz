@@ -1,3 +1,8 @@
+---
+# Security
+description: "What caic isolates and what it does not: sign-in, network exposure, credential storage, container boundaries, and secret scanning before a push."
+---
+
 # Security
 
 This page describes caic's trust boundaries: authentication, credential storage, container isolation, and network exposure.

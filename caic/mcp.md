@@ -1,3 +1,8 @@
+---
+# MCP Server
+description: Connect Claude, ChatGPT, or another MCP client to caic to inspect repositories, create and steer coding agent tasks, and push their branches.
+---
+
 # MCP Server
 
 caic exposes a Model Context Protocol (MCP) endpoint at `/api/caic/v2/mcp`. Clients such as Claude and ChatGPT can inspect repositories and coding tasks, create or steer tasks, and perform approved repository actions.

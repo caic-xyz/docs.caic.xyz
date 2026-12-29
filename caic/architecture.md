@@ -1,3 +1,8 @@
+---
+# Architecture
+description: How caic runs each coding agent task in its own container, maps repositories to branches, survives restarts, and works with GitHub and GitLab.
+---
+
 # Architecture
 
 caic is a local server and web app that orchestrates AI coding agents in [md](../md/) containers. This page explains task workspaces, lifecycle, restart recovery, and forge integration. The separate [Go Mode](https://docs.gomode.dev/guide/architecture) project owns the Android shell, reusable browser voice components, MCP/OAuth transport, and voice gateway. caic owns its product UI, task APIs, login policy, and task-specific tools.

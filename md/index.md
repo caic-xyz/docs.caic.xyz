@@ -1,5 +1,6 @@
 ---
 # branch-locked containers for AI coding agents
+description: md starts a development container for an AI coding agent, locked to one repository and branch, so several agents work in parallel without conflicts.
 ---
 
 # md

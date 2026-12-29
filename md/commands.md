@@ -1,5 +1,6 @@
 ---
 # CLI reference: start, run, fork, purge, pull, push, diff, build-image, prune, cache flags, VNC
+description: Reference for the md command line. Start, run, fork, and purge agent containers, then diff, pull, and push the code between container and host.
 ---
 
 # Commands

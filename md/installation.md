@@ -1,5 +1,6 @@
 ---
 # prerequisites, curl install, from source, platform notes, verification, upgrade, uninstall
+description: Install md on Linux, macOS, or Windows with WSL2, check Docker or Podman, run a smoke test, and upgrade or uninstall it later.
 ---
 
 # Installation

@@ -1,3 +1,8 @@
+---
+# Voice
+description: Talk to your coding agents with caic. Ask about tasks, answer their questions, see their status on smart glasses, and set up a voice gateway.
+---
+
 # Voice
 
 Use voice to ask about tasks, answer an agent's question, and steer work away from the keyboard. caic supplies task-specific tools and context; [Go Mode](https://docs.gomode.dev/guide/voice) supplies the shared voice interface and gateway. Voice is available in the web app and the [Go Mode Android shell](./android).

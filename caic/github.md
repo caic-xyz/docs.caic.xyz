@@ -1,3 +1,8 @@
+---
+# GitHub Integration
+description: Connect caic to GitHub with a token, OAuth, or a GitHub App so coding agents open pull requests, watch CI, and answer issues and comments.
+---
+
 # GitHub Integration
 
 caic integrates with GitHub for automatic pull request creation and CI monitoring. The forge is detected automatically from your repository's git remote URL: no configuration needed for detection.

@@ -1,3 +1,8 @@
+---
+# caic
+description: caic runs Claude Code, Codex, and other coding agents in parallel on your own machine, each in its own container. Start a task and review its changes.
+---
+
 # caic
 
 caic runs coding agents in parallel on your own machine. Each task gets an [md](../md/) container with its own repository copies. The web app gives you one place to create tasks, follow the work, review changes, and continue the conversation.

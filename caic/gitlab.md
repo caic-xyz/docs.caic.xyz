@@ -1,3 +1,8 @@
+---
+# GitLab Integration
+description: Connect caic to GitLab.com with a token or OAuth so coding agents open merge requests and react when a CI pipeline passes or fails.
+---
+
 # GitLab Integration
 
 caic integrates with GitLab.com for automatic merge request creation and CI monitoring. Forge API operations currently use GitLab.com. A self-hosted URL can be configured for OAuth login, but repository, merge request, and CI API operations do not yet use that URL.

@@ -1,3 +1,8 @@
+---
+# Recovery and handoffs
+description: Revive a stopped coding agent task, fork it with a handoff to another agent, continue after a quota limit, and diagnose a failed task in caic.
+---
+
 # Recovery and handoffs
 
 Keep useful work when a connection drops, a session fails, or a harness reaches its quota. The right action depends on whether you want to resume the same workspace or start a new task from it.

@@ -1,3 +1,8 @@
+---
+# HTTP API
+description: Script caic through its JSON HTTP API and Server-Sent Events, with generated TypeScript, Kotlin, and Swift clients, request IDs, and typed error codes.
+---
+
 # HTTP API
 
 The web app, the [Go Mode Android shell](./android), and your own scripts use one JSON HTTP API under `/api/caic/v2/`. Live updates use Server-Sent Events (SSE). The [API reference](https://github.com/caic-xyz/caic/blob/main/sdk/caic/API.v2.md) lists every route, event, and type, and the [OpenAPI document](https://github.com/caic-xyz/caic/blob/main/sdk/caic/API.v2.openapi.json) describes the same version.

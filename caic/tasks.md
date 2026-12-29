@@ -1,3 +1,8 @@
+---
+# Task workflow
+description: Create a coding agent task in caic, follow and steer its work, review the diff, push the branch, and check token usage from a desktop or phone.
+---
+
 # Task workflow
 
 A task is a conversation with a coding agent in its own container. You choose the repositories and starting branches, then follow the work until you are ready to push the result.

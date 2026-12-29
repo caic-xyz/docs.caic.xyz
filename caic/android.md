@@ -1,3 +1,8 @@
+---
+# Go Mode on Android
+description: Open caic on an Android phone with Go Mode to follow coding agents, get native task notifications, and steer the work by voice.
+---
+
 # Go Mode on Android
 
 [Go Mode](https://gomode.dev/) is a separate Android shell for backend-hosted applications. Use it to open the caic web frontend on your phone with native voice, notifications, and device integrations. caic owns the task list, conversation, diffs, and widgets. Go Mode owns the shell and its settings. The [Go Mode Android guide](https://docs.gomode.dev/guide/android) covers installation, permissions, voice modes, saved services, and notifications.
