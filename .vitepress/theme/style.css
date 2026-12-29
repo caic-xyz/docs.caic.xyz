@@ -2,6 +2,7 @@
 :root {
   color-scheme: light;
   --caic-c-focus: #92510d;
+  --capture-shadow: 0 0.5rem 1.75rem rgb(16 24 40 / 0.2);
   --vp-c-bg: #f4f7fb;
   --vp-c-bg-alt: #edf2f7;
   --vp-c-bg-elv: #dbe5f0;
@@ -21,6 +22,7 @@
 .dark {
   color-scheme: dark;
   --caic-c-focus: #ffd28e;
+  --capture-shadow: 0 0.5rem 1.75rem rgb(0 0 0 / 0.55);
   --vp-c-text-1: #eef5fc;
   --vp-c-text-2: #bdc7d2;
   --vp-c-divider: #434f5d;
@@ -56,6 +58,7 @@
   text-align: center;
 }
 .docs-screenshot {
+  box-shadow: var(--capture-shadow);
   display: block;
   width: 100%;
   height: auto;
@@ -88,6 +91,7 @@
   gap: 1rem;
 }
 .docs-figure--glasses img {
+  box-shadow: var(--capture-shadow);
   width: 100%;
   height: auto;
   border: 1px solid var(--vp-c-divider);
@@ -98,11 +102,8 @@
   margin-top: 0;
 }
 .home-showcase {
-  margin: 0 auto 4rem;
+  margin: 2rem auto 4rem;
   width: min(1152px, calc(100% - 48px));
-}
-.home-showcase .docs-screenshot {
-  box-shadow: 0 14px 44px #00000018;
 }
 .home-showcase figcaption {
   margin-top: 1rem;
