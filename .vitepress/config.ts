@@ -13,7 +13,15 @@ export default defineConfig({
     ["link", { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
     ["link", { rel: "llms-index", type: "text/plain", href: "/llms.txt" }],
     ["meta", { property: "og:type", content: "website" }],
-    ["meta", { property: "og:image", content: `${origin}/screenshots/frontend/desktop/overview-light.webp` }],
+    // The caic.xyz repository renders this image. X falls back to it without a twitter:image tag.
+    ["meta", { property: "og:image", content: "https://caic.xyz/social/og.png" }],
+    ["meta", { property: "og:image:type", content: "image/png" }],
+    ["meta", { property: "og:image:width", content: "1200" }],
+    ["meta", { property: "og:image:height", content: "630" }],
+    [
+      "meta",
+      { property: "og:image:alt", content: "Your agents. Your machine. The caic task list with four coding tasks" },
+    ],
     ["meta", { name: "twitter:card", content: "summary_large_image" }],
   ],
   transformHead({ pageData, description }) {
