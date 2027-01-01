@@ -37,6 +37,9 @@ export default defineConfig({
     ];
   },
   // VitePress puts inline scripts in every page, and one changes with the content: allow each by its hash.
+  // TODO: Replace this hook with `metaChunk: true` once VitePress no longer marks that option experimental. It moves the
+  // script that changes to a file; write the hashes of the remaining ones in public/_headers, and check in a browser
+  // that no page violates the policy. Do the same in docs.gomode.dev and docs.mddb.app.
   async buildEnd({ outDir }) {
     const hashes = new Set<string>();
     for await (const page of glob(join(outDir, "**/*.html"))) {
