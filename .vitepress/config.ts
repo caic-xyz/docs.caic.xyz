@@ -1,4 +1,7 @@
 // caic and md documentation navigation, search, canonical URLs, and static publishing.
+import { createHash } from "node:crypto";
+import { glob, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { defineConfig } from "vitepress";
 import llmstxt from "vitepress-plugin-llms";
 
@@ -32,6 +35,19 @@ export default defineConfig({
       ["meta", { property: "og:title", content: `${pageData.title || "caic and md"} | caic docs` }],
       ["meta", { property: "og:description", content: description }],
     ];
+  },
+  // VitePress puts inline scripts in every page, and one changes with the content: allow each by its hash.
+  async buildEnd({ outDir }) {
+    const hashes = new Set<string>();
+    for await (const page of glob(join(outDir, "**/*.html"))) {
+      const html = await readFile(page, "utf8");
+      for (const [, script] of html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>(.+?)<\/script>/gs)) {
+        hashes.add(`'sha256-${createHash("sha256").update(script).digest("base64")}'`);
+      }
+    }
+    const headers = join(outDir, "_headers");
+    const policy = await readFile(headers, "utf8");
+    await writeFile(headers, policy.replace("{inline-script-hashes}", [...hashes].sort().join(" ")));
   },
   themeConfig: {
     logo: "/favicon.svg",
